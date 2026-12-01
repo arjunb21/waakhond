@@ -14,6 +14,7 @@ export const claude: SiteAdapter = {
     ]),
   findSendButton: (doc) =>
     firstMatch(doc, [
+      'button[data-testid="chat-input-send"]',
       'button[aria-label="Send message"]',
       'button[aria-label="Send Message"]',
       'button[aria-label="Bericht verzenden"]',

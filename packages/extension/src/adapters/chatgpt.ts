@@ -12,6 +12,9 @@ export const chatgpt: SiteAdapter = {
       "#prompt-textarea",
       'form div.ProseMirror[contenteditable="true"]',
       'textarea[name="prompt-textarea"]',
+      "textarea#mobile-composer-prompt",
+      'textarea[aria-label="Chat with ChatGPT"]',
+      "form textarea",
     ]),
   findSendButton: (doc) =>
     firstMatch(doc, [
@@ -19,5 +22,8 @@ export const chatgpt: SiteAdapter = {
       "button#composer-submit-button",
       'button[aria-label="Send prompt"]',
       'button[aria-label="Prompt verzenden"]',
+      'button[aria-label="Send message"]',
+      'button[aria-label="Bericht verzenden"]',
+      'form button[type="submit"]',
     ]),
 };

@@ -33,13 +33,24 @@ describe("chatgpt adapter", () => {
   });
 });
 
+describe("chatgpt adapter, current interface (seen live on 2026-12-01)", () => {
+  const doc = page(`
+    <form><textarea id="mobile-composer-prompt" aria-label="Chat with ChatGPT"></textarea>
+    <button type="submit" aria-label="Send message">send</button></form>`);
+
+  it("finds the textarea composer and the 'Send message' submit button", () => {
+    expect(chatgpt.findComposer(doc)?.id).toBe("mobile-composer-prompt");
+    expect(chatgpt.findSendButton(doc)?.getAttribute("aria-label")).toBe("Send message");
+  });
+});
+
 describe("claude adapter", () => {
   const doc = page(`
-    <fieldset><div contenteditable="true" class="ProseMirror"><p>hoi</p></div>
-    <button aria-label="Send message">send</button></fieldset>`);
+    <fieldset><div contenteditable="true" class="tiptap ProseMirror" data-testid="chat-input"><p>hoi</p></div>
+    <button aria-label="Send message" data-testid="chat-input-send">send</button></fieldset>`);
 
   it("finds the composer and the send button", () => {
-    expect(claude.findComposer(doc)?.className).toBe("ProseMirror");
+    expect(claude.findComposer(doc)?.dataset.testid).toBe("chat-input");
     expect(claude.findSendButton(doc)?.getAttribute("aria-label")).toBe("Send message");
   });
 
