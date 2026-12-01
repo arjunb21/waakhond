@@ -2,6 +2,28 @@
 
 Draft posts, one per milestone. Not posted. Each is at most 280 characters (checked by script when this file was written).
 
+## Launch post (with the demo video)
+
+Attach `docs/images/demo.gif` (or the MP4 version in your Downloads folder).
+
+I built Waakhond: a Chrome extension that swaps Dutch personal data (BSN, IBAN, names, addresses) for placeholders before your message reaches ChatGPT or Claude, then shows the real values again on your screen.
+
+100% local. 0 network requests. Open source:
+github.com/arjunb21/waakhond
+
+*280 characters as X counts them (a link counts as 23)*
+
+### Reply to the launch post
+
+How it works:
+• BSN checked with the elfproef, IBAN with mod-97
+• names via Dutch name lists + context
+• tested on 600 synthetic texts: BSN/IBAN 100%, names 95.8% precision on unseen texts
+
+Funniest moment: ChatGPT warned me not to share my BSN. It only ever saw [BSN_1].
+
+*271 characters*
+
 ## Milestone 1: the detector's checksums
 
 Building Waakhond: a Chrome extension that swaps Dutch personal data for placeholders before it reaches ChatGPT/Claude. Step 1: the elfproef. A random 9-digit number passes it ~1 in 11, so order numbers stay, BSNs go. 100% local, zero network requests.

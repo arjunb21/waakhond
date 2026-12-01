@@ -8,9 +8,9 @@
 ![License: MIT](https://img.shields.io/badge/license-MIT-black)
 ![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-ffd21f)
 
-<!-- DEMO GIF: record ~15 s on chatgpt.com: type a message with a name and BSN, press Enter,
-     the review panel appears, press Enter, the reply shows the real values. Save as docs/images/demo.gif -->
-> **Demo GIF:** *coming soon* (`docs/images/demo.gif`)
+![Demo: a message with a name, BSN and IBAN is typed into ChatGPT; Waakhond shows the review panel; ChatGPT receives only placeholders; the reply shows the real values again](docs/images/demo.gif)
+
+*Recorded on chatgpt.com on 1 December 2026. All data is synthetic.*
 
 | Review before sending | Real values back in the reply (only on your screen) |
 |---|---|
