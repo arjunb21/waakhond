@@ -47,6 +47,17 @@ try {
       await page.waitForTimeout(300);
       await page.screenshot({ path: join(out, `panel-${site}-${scheme}.png`) });
       await panel.screenshot({ path: join(out, `panel-only-${site}-${scheme}.png`) });
+      // A notice: edit the message while the review is open, then confirm.
+      if (site === "claude") {
+        await page.locator(".ProseMirror").click();
+        await page.keyboard.type(" Extra.");
+        await panel.getByRole("button", { name: /Vervangen en versturen/ }).click();
+        await page.locator("[data-waakhond-ui] .notice").waitFor();
+        await page.waitForTimeout(250);
+        await page.screenshot({ path: join(out, `notice-${site}-${scheme}.png`) });
+        await page.close();
+        continue;
+      }
       if (site === "chatgpt" && scheme === "light") {
         await panel.getByLabel("Telefoon", { exact: true }).uncheck();
         await panel.screenshot({ path: join(out, `panel-unticked-${site}-${scheme}.png`) });
@@ -62,7 +73,7 @@ try {
       await page.close();
     }
     const popup = await ctx.newPage();
-    await popup.setViewportSize({ width: 340, height: 720 });
+    await popup.setViewportSize({ width: 340, height: 600 });
     await popup.goto(`chrome-extension://${id}/popup.html`);
     await popup.waitForTimeout(300);
     await popup.screenshot({ path: join(out, `popup-${scheme}.png`), fullPage: true });

@@ -12,5 +12,5 @@ export const TYPE_LABELS: Readonly<Record<PiiType, { label: string; short: strin
   TELEFOON: { label: "Telefoonnummers", short: "Telefoon", example: "06 12345678" },
   POSTCODE: { label: "Postcodes", short: "Postcode", example: "1234 AB" },
   ADRES: { label: "Straat + huisnummer", short: "Adres", example: "Kerkstraat 12" },
-  GEBOORTEDATUM: { label: "Geboortedatums", short: "Geboortedatum", example: "geboren op 12-03-1987" },
+  GEBOORTEDATUM: { label: "Geboortedatums", short: "Geboortedatum", example: "12-03-1987" },
 };

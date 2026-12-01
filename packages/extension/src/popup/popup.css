@@ -84,7 +84,10 @@ h2 .no {
   cursor: pointer;
 }
 .text { display: flex; flex-direction: column; min-width: 0; }
-.types .hint { display: none; } /* examples move to a tooltip so the popup fits Chrome's 600px */
+/* In the type list the example sits on the label's line, so the popup stays under Chrome's 600px. */
+.types .text { flex-direction: row; align-items: baseline; gap: 8px; }
+.types .name { flex: none; }
+.types .hint { min-width: 0; }
 .name { font-weight: 500; }
 .hint { font-size: 11.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tag {

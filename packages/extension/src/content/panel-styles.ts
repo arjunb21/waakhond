@@ -96,7 +96,8 @@ caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-pa
 td, th { padding: 7px 8px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: middle; }
 tr:last-child td, tr:last-child th { border-bottom: 0; }
 td.pick { width: 34px; padding-left: 14px; padding-right: 0; }
-th.kind { width: 1%; white-space: nowrap; font-weight: 600; color: var(--ink-2); font-size: 12px; }
+th.kind { width: 1%; white-space: nowrap; font-weight: 650; color: var(--ink-2); font-size: 12px; }
+th.kind label { font-weight: inherit; }
 td.original {
   width: 100%;
   overflow-wrap: break-word;

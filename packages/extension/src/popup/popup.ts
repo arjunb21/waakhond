@@ -73,12 +73,14 @@ async function main(): Promise<void> {
     const row = template.content.firstElementChild?.cloneNode(true) as HTMLLIElement;
     const { label, example } = TYPE_LABELS[type];
     (row.querySelector(".name") as HTMLElement).textContent = label;
-    (row.querySelector(".hint") as HTMLElement).textContent = `bijv. ${example}`;
-    row.title = `Bijvoorbeeld: ${example} (synthetisch voorbeeld)`;
+    const hint = row.querySelector(".hint") as HTMLElement;
+    hint.textContent = example;
+    hint.id = `hint-${type}`;
     (row.querySelector(".tag") as HTMLElement).textContent = type;
     const input = row.querySelector("input") as HTMLInputElement;
     input.checked = settings.types[type];
     input.setAttribute("aria-label", `${label} vervangen`);
+    input.setAttribute("aria-describedby", hint.id);
     input.addEventListener("change", () => {
       settings = { ...settings, types: { ...settings.types, [type]: input.checked } };
       void save(settings);
