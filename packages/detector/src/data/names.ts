@@ -32,6 +32,25 @@ export const FIRST_NAMES: ReadonlySet<string> = new Set(
   Noa Noah Fenna Tess Jasmijn Finn Levi Jayden Evi Liv Lynn Elin Nova Fien Zara Luna Mia Nour Noud Siem Jens Ties
   Olivier Boaz Mason Sofie Sophia Lina Lieke Merel Marit Femke Lotte Esmée Jade Elin Hailey Amira Mohammed Ahmet
   Ayla Yasmin Rayan Adam Ilyas Younes Sami Riley Owen Dex Vince Hannes Joep Stan Niek Rens Wout Jurre Sepp Bente
+  Annelies Marja Wilma Ria Joke Ans Corrie Truus Mieke Marian Marianne Hennie Jannie Gerdien Willemien Hetty Nel
+  Tineke Wilhelmina Cornelia Johanna Geertje Hilda Thea Elly Henny Lia Riet Bep Gonny Ineke Marjan Margreet Mariëlle
+  Esther Ellen Jolande Ilona Natasja Miranda Patricia Sharon Kelly Kirsten Lisette Mirjam Nicole Petra Sonja Wendy
+  Henk Kees Jan Piet Gerrit Hendrik Cornelis Johannes Willem Theo Bert Ad Ger Joop Hans Harry Jos Rien Rinus Wim
+  Jeroen Arjan Erwin Marcel Marco Patrick Raymond Rob Roy Sander Edwin Ferry Jeffrey Marc Remco Bjorn Bjorn Danny
+  Hylke Hylkje Sytske Wytske Wietske Sjoukje Tjitske Baukje Jelte Sietse Douwe Tjeerd Wiebe Jildou Ids Ouke Rients
+  Jente Femke Fokke Gerlof Hidde Hessel Klaas Lammert Minne Pier Sjoerd Sybren Wobbe Yde Doutzen Froukje Geesje
+  Rishi Rajiv Sunil Anil Kiran Kavita Shanti Sita Radha Reshma Nisha Priya Shiva Vikash Ravi Ashwin Sharmila Devika
+  Clyde Romeo Rudy Gregory Jermaine Shirley Ginger Patty Glenn Roël Jurgen Edson Dwight Quincy Ryan Shurandy Kenneth
+  Semhar Feven Merhawi Yonas Selam Senait Helen Filmon Haben Tesfay Abel Senait Ruta Mulu
+  Taras Iryna Oksana Andriy Olena Mykola Bohdan Yulia Dmytro Natalia Olga Svitlana Anastasia Kateryna Vitalii Yaroslav
+  Katarzyna Magdalena Joanna Aleksandra Malgorzata Ewa Anna Paweł Krzysztof Andrzej Marek Michał Tomasz Łukasz Kamil
+  Wei Mei Ling Jun Hui Yan Xin Li Jie Lan Hao Ming Ying Chen Kai Qing Lian Fang Jing
+  Ahmad Khaled Rami Rania Lina Hiba Nour Bashar Majd Omar Yazan Hadi Dima Rasha Ghada Tarek Zaid Samer Leila
+  Mustafa Hüseyin Ömer Emre Kemal Murat Can Deniz Ece Elif Buse Merve Kübra Selin Sevgi Tuba Yasemin Gül Ayten
+  Mohamed Youssef Khalid Hicham Karim Mounir Nabil Rachid Said Samir Abdelkarim Fouad Latifa Nadia Naima Saida Fatiha
+  Dewi Ayu Putri Sari Budi Agus Rudi Indra Wulan Rina Siti Yanti Ratna
+  Sem Lucas Levi Finn Daan Luuk Milan Bram Noud Thijs Jesse Sven Ruben Max Tim Tom Niels Lars Koen Stijn Gijs Jens
+  Emma Julia Mila Tess Sophie Zoë Sara Nora Yara Eva Liv Lotte Evi Saar Lieke Noor Fenna Lynn Isa Fleur Roos Maud
 `),
 );
 
@@ -91,15 +110,31 @@ export const PARTICLES: readonly string[] = [
   "dos", "el", "al", "ben", "bin", "abu", "ait", "uit",
 ];
 
-/** Words that introduce a person: titles, relations and roles. */
-export const TITLE_WORDS: readonly string[] = [
+/** Honorifics: what follows is a name, possibly a bare surname ("mevrouw van Dijk"). */
+export const HONORIFICS: readonly string[] = [
   "meneer", "mevrouw", "mevr\\.?", "mw\\.?", "mvr\\.?", "dhr\\.?", "de heer", "heer", "mr\\.?", "dr\\.?", "drs\\.?",
   "ir\\.?", "ing\\.?", "prof\\.?", "fam\\.?", "familie", "juffrouw", "juf", "meester", "zuster", "dokter",
-  "t\\.?a\\.?v\\.?", "ter attentie van", "cliënte?", "patiënte?", "collega", "broer", "zus", "zoon", "dochter",
-  "vader", "moeder", "oom", "tante", "opa", "oma", "neef", "nicht", "vriend", "vriendin", "buurman", "buurvrouw",
-  "partner", "echtgenote?", "man", "vrouw", "leerling", "student", "studente", "docent", "manager", "mentor",
-  "coach", "contactpersoon", "behandelaar", "huisarts", "verpleegkundige", "medewerker", "medewerkster",
+  "t\\.?a\\.?v\\.?", "ter attentie van",
 ];
+
+/**
+ * Relations and roles: what follows is usually a name ("mijn zus Lotte"), but
+ * "moeder van Ilyas" means the mother OF Ilyas, so a bare particle phrase is not a surname here.
+ */
+export const RELATIONS: readonly string[] = [
+  "cliënte?", "patiënte?", "collega", "broer", "zus", "zoon", "dochter", "vader", "moeder", "oom", "tante", "opa",
+  "oma", "neef", "nicht", "vriend", "vriendin", "buurman", "buurvrouw", "partner", "echtgenote?", "man", "vrouw",
+  "leerling", "student", "studente", "docent", "mentor", "coach", "contactpersoon", "behandelaar",
+  "huisarts", "verpleegkundige", "medewerker", "medewerkster", "opdrachtgever", "werkgever", "werknemer", "kandidaat",
+  "sollicitant", "stagiair", "stagiaire", "begeleider", "casemanager", "consulent",
+];
+
+/** Capitalised relation and role words, which must never be pulled into a name. */
+export const ROLE_WORDS: ReadonlySet<string> = new Set(
+  RELATIONS.flatMap((r) => r.replace(/[?\\.]/g, "").replace(/e$/, "").split(" "))
+    .flatMap((w) => [w, w + "e"])
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1)),
+);
 
 /** Greeting words: a capitalised word right after one of these is very likely a name. */
 export const GREETING_WORDS: readonly string[] = [
@@ -122,6 +157,9 @@ export const GROUP_WORDS: ReadonlySet<string> = new Set(
   lezers meneer mevrouw heer vriend vrienden vriendin buurman buurvrouw familie ouders kinderen jongens meiden`),
 );
 
+/** Places whose second word looks like a surname: "Den Bosch", "Den Haag". */
+export const DEN_PLACES: ReadonlySet<string> = new Set(words(`Bosch Haag Helder Burg Hoorn Dolder Dungen Ham Bommel Hout Oever Ilp`));
+
 /** Closings: the next line usually holds the sender's name. */
 export const CLOSING_WORDS: readonly string[] = [
   "groet", "groeten", "groetjes", "gr\\.?", "mvg", "m\\.v\\.g\\.?", "liefs", "cheers", "kind regards", "regards",
@@ -135,13 +173,19 @@ export const COMPANY_WORDS: ReadonlySet<string> = new Set(
   Firma Fa. Restaurant Café Hotel Stichting Vereniging Bedrijf Advocatenkantoor Notariskantoor Tandartspraktijk
   Huisartsenpraktijk Apotheek Makelaardij Transportbedrijf Hoveniersbedrijf Timmerbedrijf Drukkerij Brouwerij Boekhandel
   Bloemisterij Groothandel Supermarkt Winkel Kantoor Administratiekantoor Accountantskantoor Fysiotherapie Praktijk
+  Studio Atelier Woonstichting Woningcorporatie Zorggroep Thuiszorg Uitzendbureau Webshop Kinderopvang School Basisschool
 `),
 );
+
+/** Word endings that mark an organisation or department rather than a person. */
+export const COMPANY_ENDING =
+  /^\p{L}{2,}(bedrijf|bedrijven|stichting|administratie|afdeling|centrum|groep|markten|winkels?|kantoor|praktijk|diensten|dienst|service|vereniging|zakelijk|supermarkt|holding|corporatie|opvang|zorg|techniek|advies)$/iu;
 
 /** Words that, when they follow a name, show it is a company name. */
 export const COMPANY_SUFFIXES: ReadonlySet<string> = new Set(
   words(`B.V. BV N.V. NV Bouw Advies Groep Holding Zn Zonen Makelaardij Installatietechniek Transport Logistiek
-  Accountants Advocaten Notarissen Consultancy Services Media Design Vastgoed Beheer Techniek Totaalbouw Schilders`),
+  Accountants Advocaten Notarissen Consultancy Services Media Design Vastgoed Beheer Techniek Totaalbouw Schilders
+  Zakelijk Support Engineering Inkoop Verkoop Marketing Finance Facilitair Teamleider Manager Afdeling`),
 );
 
 /**
@@ -156,8 +200,7 @@ export const NOT_NAMES: ReadonlySet<string> = new Set(
   Iedereen Team Collega Collega's Collegas Klant Klanten Lezer Dames Heren Allen Jullie Mensen Meneer Mevrouw Heer
   Sorry Ja Nee Oké Ok Top Super Fijn Prima Let Zie NB PS Re Fwd Onderwerp Bijlage Factuur Afdeling Gemeente
   Belastingdienst Nederland Nederlandse Engels Duits Zorgverzekeraar Huisarts Ziekenhuis Klantenservice Support
-  Maandag Dinsdag Woensdag Donderdag Vrijdag Zaterdag Zondag Januari Februari Maart April Mei Juni Juli Augustus
-  September Oktober November December Amsterdam Rotterdam Utrecht Den Haag Eindhoven Groningen Tilburg Almere Breda
+  Maandag Dinsdag Woensdag Donderdag Vrijdag Zaterdag Zondag Amsterdam Rotterdam Utrecht Den Haag Eindhoven Groningen Tilburg Almere Breda
   Nijmegen Arnhem Haarlem Enschede Apeldoorn Amersfoort Zaanstad Zwolle Leiden Maastricht Dordrecht Delft Gouda
   Alkmaar Leeuwarden Deventer Hilversum Venlo Assen Emmen Helmond Oss Ede Schiedam Zoetermeer Purmerend Hoorn Lelystad
   Roermond Middelburg Vlissingen Gent Antwerpen Brussel Bedrijf Dossier Kenmerk Polis Contract Order Bestelling

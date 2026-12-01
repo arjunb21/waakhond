@@ -8,13 +8,25 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
+      "source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "sideEffects": false,
-  "keywords": ["privacy", "pii", "dutch", "bsn", "iban", "avg", "gdpr", "pseudonymisation"],
+  "keywords": [
+    "privacy",
+    "pii",
+    "dutch",
+    "bsn",
+    "iban",
+    "avg",
+    "gdpr",
+    "pseudonymisation"
+  ],
   "scripts": {
     "build": "tsc -b"
   }

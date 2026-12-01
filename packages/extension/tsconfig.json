@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": [
+      "chrome"
+    ],
+    "customConditions": [
+      "source"
+    ]
+  },
+  "include": [
+    "src"
+  ]
+}

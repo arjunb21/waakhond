@@ -38,7 +38,7 @@ const LEADING_STOPWORDS = new Set([
 ]);
 
 /** House number with optional range and addition: 12, 12a, 12-B, 12-14, 263 hs, 7 bis. */
-const HOUSE_NUMBER = String.raw`\d{1,5}(?:[ \t]?[-/][ \t]?\d{1,4})?(?:[ -]?[A-Za-z](?![\wÀ-ÿ]))?(?:[ \t](?:hs|bis)\b)?(?!\d)`;
+const HOUSE_NUMBER = String.raw`\d{1,5}(?:[ \t]?[-/][ \t]?\d{1,4})?(?:[ -]?[A-Za-z](?![\wÀ-ÿ]))?(?:[ \t](?:hs|bis|I{1,3}|IV|huis|boven)(?![A-Za-zÀ-ÿ0-9]))?(?!\d)`;
 
 const WORD = String.raw`[A-Za-zÀ-ÿ'][A-Za-zÀ-ÿ'-]*`;
 const SUFFIXED_STREET = new RegExp(
@@ -66,7 +66,7 @@ const AFTER_LABEL = new RegExp(
 
 /** A number followed by one of these is a quantity, not a house number. */
 const UNIT_AFTER =
-  /^\s*(?:km|kilometer|m|meter|cm|mm|min|minuten|minuut|uur|sec|seconden|%|procent|euro|eur|keer|x|stuks|kg|kilo|gram|jaar|dagen|weken|maanden|personen|mensen|graden|°)\b/i;
+  /^\s*(?:km|kilometer|m|meter|cm|mm|min|minuten|minuut|uur|sec|seconden|%|procent|euro|eur|keer|x|stuks|kg|kilo|gram|jaar|dagen|weken|maanden|personen|mensen|graden|°|jan(?:uari)?|feb(?:ruari)?|maart|mrt|apr(?:il)?|mei|jun(?:i)?|jul(?:i)?|aug(?:ustus)?|sep(?:t|tember)?|okt(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b/i;
 
 /** Walk back over capitalised words and particles that belong to the street name. */
 function extendBackwards(text: string, start: number): number {

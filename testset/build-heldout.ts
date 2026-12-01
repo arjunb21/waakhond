@@ -1,5 +1,5 @@
 /**
- * Converts the independently written held-out set (entities listed as strings,
+ * Converts the independently written held-out and validation sets (entities listed as strings,
  * in order of appearance) into the same format as the dev set, with exact
  * character offsets.
  *
@@ -17,7 +17,8 @@ interface RawExample {
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
-const raw = readFileSync(here("./heldout-raw.jsonl"), "utf8")
+function convert(rawFile: string, outFile: string, split: string): number {
+const raw = readFileSync(here(rawFile), "utf8")
   .split("\n")
   .filter((line) => line.trim() !== "")
   .map((line) => JSON.parse(line) as RawExample);
@@ -30,8 +31,12 @@ const out = raw.map((ex) => {
     cursor = start + ent.text.length;
     return { type: ent.type, start, end: cursor, text: ent.text };
   });
-  return { id: ex.id, split: "heldout", kind: ex.kind, text: ex.text, entities };
+  return { id: ex.id, split, kind: ex.kind, text: ex.text, entities };
 });
 
-writeFileSync(here("./heldout.jsonl"), out.map((e) => JSON.stringify(e)).join("\n") + "\n");
-console.log(`Wrote ${out.length} held-out examples.`);
+writeFileSync(here(outFile), out.map((e) => JSON.stringify(e)).join("\n") + "\n");
+return out.length;
+}
+
+console.log(`Wrote ${convert("./heldout-raw.jsonl", "./heldout.jsonl", "heldout")} held-out examples.`);
+console.log(`Wrote ${convert("./validation-raw.jsonl", "./validation.jsonl", "validation")} validation examples.`);

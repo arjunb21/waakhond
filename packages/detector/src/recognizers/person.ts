@@ -3,16 +3,20 @@ import {
   AMBIGUOUS_FIRST_NAMES,
   AMBIGUOUS_SURNAMES,
   CLOSING_WORDS,
+  COMPANY_ENDING,
   COMPANY_SUFFIXES,
   COMPANY_WORDS,
+  DEN_PLACES,
   FIRST_NAMES,
   GREETING_WORDS,
   GROUP_WORDS,
+  HONORIFICS,
   NAME_FIELD_LABELS,
   NOT_NAMES,
   PARTICLES,
+  RELATIONS,
+  ROLE_WORDS,
   SURNAMES,
-  TITLE_WORDS,
 } from "../data/names.ts";
 import type { Detection } from "../types.ts";
 
@@ -32,7 +36,8 @@ import type { Detection } from "../types.ts";
 
 // ---------- building blocks ----------
 
-const CAP = String.raw`\p{Lu}[\p{Ll}\p{M}'’]+`;
+// A capitalised word that is not the start of a camel-case brand ("ArenA").
+const CAP = String.raw`\p{Lu}[\p{Ll}\p{M}'’]+(?![\p{L}\p{M}])`;
 const CAP_WORD = String.raw`${CAP}(?:-${CAP})*`;
 const LOWER_WORD = String.raw`\p{Ll}[\p{Ll}\p{M}'’]+`;
 
@@ -59,14 +64,28 @@ const GAP = String.raw`[ \t]`;
 const SURNAME = String.raw`(?:${PART}${GAP}){0,3}${CAP}(?:-(?:${PART}${GAP}){0,2}${CAP})*`;
 const INITIALS = String.raw`(?:\p{Lu}\.${GAP}?){1,4}`;
 /** A name phrase: initials + surname, or one or more given names and an optional surname. */
-const NAME_PHRASE = String.raw`(?:${INITIALS}${SURNAME}|${CAP_WORD}(?:${GAP}${SURNAME}){0,3}|${SURNAME})`;
+const PERSON_PHRASE = String.raw`(?:${INITIALS}${SURNAME}|${CAP_WORD}(?:${GAP}${SURNAME}){0,3})`;
+/** After an honorific a bare particle surname is a name too: "mevrouw van Dijk". */
+const NAME_PHRASE = String.raw`(?:${PERSON_PHRASE}|${SURNAME})`;
 
 const NOT_LETTER_BEFORE = String.raw`(?<![\p{L}\p{M}\d.@])`;
 
 const TITLE_RE = new RegExp(
-  `${NOT_LETTER_BEFORE}(?:${firstLetterEitherCase(TITLE_WORDS)})${GAP}(${NAME_PHRASE})`,
+  `${NOT_LETTER_BEFORE}(?:${firstLetterEitherCase(HONORIFICS)})${GAP}(${NAME_PHRASE})`,
   "gu",
 );
+/** "mijn zus Lotte", and "moeder van Ilyas" (the name is the child's). */
+const RELATION_RE = new RegExp(
+  `${NOT_LETTER_BEFORE}(?:${firstLetterEitherCase(RELATIONS)})${GAP}(?:van${GAP})?(${PERSON_PHRASE})`,
+  "gu",
+);
+/** "Intakegesprek met Sanne de Vries", "Exitgesprek Bohdan Melnyk". */
+const MEETING_RE = new RegExp(
+  `(?<![\\p{L}])\\p{L}*gesprek(?:ken)?(?:${GAP}(?:met|van|voor))?${GAP}(${PERSON_PHRASE})`,
+  "gu",
+);
+/** Email header display names: "Van: Mei Ling Tan <mei@example.nl>". */
+const DISPLAY_NAME_RE = new RegExp(`(${PERSON_PHRASE})${GAP}*<[^<>\\s@]+@[^<>\\s]+>`, "gu");
 const GREETING_RE = new RegExp(
   `${NOT_LETTER_BEFORE}(?:${firstLetterEitherCase(GREETING_WORDS)})[ ,]+(${NAME_PHRASE}|${LOWER_WORD})`,
   "gu",
@@ -128,9 +147,11 @@ function trimPhrase(text: string, start: number, end: number): Span | undefined 
   const phrase = text.slice(start, end);
   const tokens = [...phrase.matchAll(/\S+/g)];
   let keep = 0;
+  // A company-shaped word anywhere makes the whole phrase an organisation.
+  if (tokens.some((t) => isCompanyWord(t[0]))) return undefined;
   for (const [i, t] of tokens.entries()) {
     const word = t[0];
-    if (!PARTICLE_SET.has(word) && (NOT_NAMES.has(word) || COMPANY_SUFFIXES.has(word))) break;
+    if (!PARTICLE_SET.has(word) && (NOT_NAMES.has(word) || ROLE_WORDS.has(word))) break;
     if (STREET_ENDING.test(word)) {
       if (i === 0) return undefined;
       break;
@@ -144,6 +165,13 @@ function trimPhrase(text: string, start: number, end: number): Span | undefined 
   return { start, end: start + last.index + last[0].length };
 }
 
+const isCompanyWord = (w: string) => COMPANY_WORDS.has(w) || COMPANY_SUFFIXES.has(w) || COMPANY_ENDING.test(w);
+
+/** "Den Bosch", "Den Haag": a place, not the surname Bosch. */
+function isDenPlace(text: string, span: Span): boolean {
+  return /Den[ \t]$/.test(text.slice(Math.max(0, span.start - 4), span.start)) && DEN_PLACES.has(text.slice(span.start, span.end));
+}
+
 /** Company names: "Bakkerij Jansen", "Jansen Bouw B.V.". */
 function isCompany(text: string, span: Span): boolean {
   let at = span.start;
@@ -154,7 +182,9 @@ function isCompany(text: string, span: Span): boolean {
   }
   const after = nextWord(text, span.end);
   return (
-    (before !== undefined && COMPANY_WORDS.has(before)) || (after !== undefined && COMPANY_SUFFIXES.has(after))
+    (before !== undefined && isCompanyWord(before)) ||
+    (after !== undefined && COMPANY_SUFFIXES.has(after)) ||
+    isDenPlace(text, span)
   );
 }
 
@@ -179,6 +209,15 @@ export function findPersons(text: string): Detection[] {
     const g = m[1] ?? "";
     const s = groupStart(m, g);
     add(s, s + g.length);
+  }
+
+  // 1b. Relations and roles, meeting headings and email display names.
+  for (const re of [RELATION_RE, MEETING_RE, DISPLAY_NAME_RE]) {
+    for (const m of text.matchAll(re)) {
+      const g = m[1] ?? "";
+      const s = re === DISPLAY_NAME_RE ? (m.index ?? 0) : groupStart(m, g);
+      add(s, s + g.length);
+    }
   }
 
   // 2a. Greetings: "Beste Sanne," and lowercase chat style "hoi sanne".
@@ -207,12 +246,12 @@ export function findPersons(text: string): Detection[] {
   // 2c. Mentions: "@sanne". In chat an @-handle is a person unless it names a group.
   for (const m of text.matchAll(MENTION_RE)) {
     const g = m[1] ?? "";
-    // Known names always count; other handles only when written in lower case like a
-    // person's chat handle ("@germaine"), since capitalised handles are often brands.
+    // Known names always count. Other handles count when capitalised like a name
+    // ("@Rutger"); lowercase handles are usually teams ("@marketing", "@hr").
     const cap = g.charAt(0).toUpperCase() + g.slice(1);
     const known = isFirstName(cap) || SURNAMES.has(cap);
-    const personLike = /^\p{Ll}+$/u.test(g) && g.length <= 12 && !GROUP_WORDS.has(g);
-    if (known || personLike) spans.push({ start: m.index + 1, end: m.index + 1 + g.length });
+    const nameLike = /^\p{Lu}\p{Ll}+$/u.test(g) && !NOT_NAMES.has(g) && !isCompanyWord(g) && !GROUP_WORDS.has(g.toLowerCase());
+    if (known || nameLike) spans.push({ start: m.index + 1, end: m.index + 1 + g.length });
   }
 
   // 2d. Form fields: "Naam: Anissa Kloosterboer", "Aanvrager: ...". Fields like "Aan:" can
@@ -315,12 +354,22 @@ function extendOverParticles(text: string, start: number): number {
  * added, unless they are known non-names ("Volgens Jansen") or company words.
  */
 function extendOverGivenNames(text: string, span: Span): Span {
+  // Initials already start a complete name.
+  if (/^\p{Lu}\./u.test(text.slice(span.start, span.end))) return span;
   let start = span.start;
   for (let i = 0; i < 2; i++) {
     const m = new RegExp(`(?<![\\p{L}\\p{M}.'’-])(${CAP})[ \\t]$`, "u").exec(text.slice(Math.max(0, start - 30), start));
     const word = m?.[1];
     if (!m || word === undefined) break;
-    if (NOT_NAMES.has(word) || COMPANY_WORDS.has(word) || STREET_ENDING.test(word) || PARTICLE_SET.has(word)) break;
+    if (
+      NOT_NAMES.has(word) ||
+      ROLE_WORDS.has(word) ||
+      isCompanyWord(word) ||
+      STREET_ENDING.test(word) ||
+      PARTICLE_SET.has(word) ||
+      /(gesprek|gever|nemer|ing|heid|schap|teur)$/u.test(word)
+    )
+      break;
     start -= m[0].length;
   }
   return { start, end: span.end };

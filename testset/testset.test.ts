@@ -11,7 +11,7 @@ const load = (name: string): Example[] =>
     .filter((l) => l.trim() !== "")
     .map((l) => JSON.parse(l) as Example);
 
-const sets = { dev: load("./dev.jsonl"), heldout: load("./heldout.jsonl") };
+const sets = { dev: load("./dev.jsonl"), validation: load("./validation.jsonl"), heldout: load("./heldout.jsonl") };
 
 describe.each(Object.entries(sets))("%s set integrity", (_name, examples) => {
   it("has unique ids", () => {
@@ -62,6 +62,6 @@ describe("generator", () => {
   });
 
   it("gives about 500 texts in total", () => {
-    expect(sets.dev.length + sets.heldout.length).toBeGreaterThanOrEqual(480);
+    expect(sets.dev.length + sets.validation.length + sets.heldout.length).toBeGreaterThanOrEqual(480);
   });
 });
