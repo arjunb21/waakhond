@@ -197,6 +197,58 @@ describe("SendGuard", () => {
     expect(ctx.pseudonymizer.size).toBe(0);
   });
 
+  describe("other editors on the page (e.g. editing an earlier message)", () => {
+    function addEditBox() {
+      const form = document.createElement("form");
+      const edit = document.createElement("textarea");
+      const save = document.createElement("button");
+      save.type = "button";
+      save.textContent = "Verzenden";
+      form.append(edit, save);
+      document.body.append(form);
+      return { edit, save };
+    }
+
+    it("checks Enter in a second editor and sends the redacted text from that editor", async () => {
+      ctx = setup((r) => ({ action: "replace", detections: r.detections }));
+      const { edit } = addEditBox();
+      const sentFromEdit: string[] = [];
+      edit.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") sentFromEdit.push(edit.value);
+      });
+      edit.value = "Bel Sanne op 0612345678";
+      enter(edit);
+      await flush();
+      expect(ctx.reviews).toHaveLength(1);
+      expect(sentFromEdit).toEqual(["Bel [PERSOON_1] op [TELEFOON_1]"]);
+    });
+
+    it("checks a click on a submit-like button next to a second editor, and clicks that same button", async () => {
+      ctx = setup((r) => ({ action: "replace", detections: r.detections }));
+      const { edit, save } = addEditBox();
+      const saved: string[] = [];
+      save.addEventListener("click", () => saved.push(edit.value));
+      edit.value = "Mijn BSN is 111222333";
+      save.click();
+      await flush();
+      expect(saved).toEqual(["Mijn BSN is [BSN_1]"]);
+      expect(ctx.sent).toEqual([]); // the main composer was not touched
+    });
+
+    it("leaves unrelated buttons alone", async () => {
+      ctx = setup((r) => ({ action: "replace", detections: r.detections }));
+      const { edit, save } = addEditBox();
+      save.textContent = "Annuleren";
+      const clicks: string[] = [];
+      save.addEventListener("click", () => clicks.push(edit.value));
+      edit.value = "Mijn BSN is 111222333";
+      save.click();
+      await flush();
+      expect(clicks).toEqual(["Mijn BSN is 111222333"]);
+      expect(ctx.reviews).toHaveLength(0);
+    });
+  });
+
   it("ignores a second send attempt while the review is open", async () => {
     let resolve: (d: ReviewDecision) => void = () => undefined;
     const ui: ReviewUi = { review: () => new Promise((r) => (resolve = r)), notify: vi.fn() };

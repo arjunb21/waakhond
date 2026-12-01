@@ -86,3 +86,18 @@ describe("Pseudonymizer.preview", () => {
     expect(p.pseudonymize("Hoi Sanne en Daan").text).toBe(preview.text);
   });
 });
+
+describe("Pseudonymizer isReserved", () => {
+  it("skips placeholder numbers that are reserved, e.g. still visible from an earlier session", () => {
+    const onPage = new Set(["[PERSOON_1]", "[PERSOON_2]"]);
+    const p = new Pseudonymizer({ isReserved: (ph) => onPage.has(ph) });
+    expect(p.pseudonymize("Hoi Sanne en BSN 111222333").text).toBe("Hoi [PERSOON_3] en BSN [BSN_1]");
+    expect(p.preview("Hoi Daan").text).toBe("Hoi [PERSOON_4]");
+  });
+
+  it("never restores a reserved placeholder it did not issue", () => {
+    const p = new Pseudonymizer({ isReserved: (ph) => ph === "[PERSOON_1]" });
+    p.pseudonymize("Hoi Sanne");
+    expect(p.restore("[PERSOON_1] en [PERSOON_2]")).toBe("[PERSOON_1] en Sanne");
+  });
+});

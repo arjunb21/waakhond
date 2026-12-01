@@ -153,3 +153,25 @@ describe("validation round 1: addresses", () => {
     expect(found("Adres: Javastraat 77 III\nPostcode: 1094 HC", "ADRES")).toEqual(["Javastraat 77 III"]);
   });
 });
+
+/** Behaviours found in the final code review. */
+describe("code review: phone numbers with a parenthesised area code", () => {
+  it.each(["(0172) 123456", "(0172)123456", "(0118) 12 34 56", "(020) 1234567", "(010) 123 4567"])("finds %s", (phone) => {
+    expect(found(`Bel me op ${phone} graag`, "TELEFOON")).toEqual([phone]);
+  });
+
+  it("still rejects a parenthesised number with the wrong number of digits", () => {
+    expect(found("Bel (0172) 1234567 graag", "TELEFOON")).toEqual([]);
+  });
+});
+
+describe("code review: imperative verbs at the start of a prompt are not names", () => {
+  it.each([
+    ["Bel Sanne op 0612345678", "Sanne"],
+    ["Stuur Daan de offerte.", "Daan"],
+    ["Vraag Lotte om de stukken.", "Lotte"],
+    ["Herinner Jansen aan de afspraak.", "Jansen"],
+  ])("%j", (text, name) => {
+    expect(found(text, "PERSOON")).toEqual([name]);
+  });
+});

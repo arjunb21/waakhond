@@ -66,18 +66,35 @@ export class SendGuard {
     this.#deps.win.removeEventListener("submit", this.#onSubmit, true);
   }
 
+  /**
+   * Enter in the main composer, or in any other editor on the site (for example
+   * the box for editing an earlier message): every place you can send from is checked.
+   */
   readonly #onKeydown = (event: KeyboardEvent): void => {
     if (event.key !== "Enter" || event.shiftKey || event.isComposing || event.altKey) return;
+    if (!(event.target instanceof Node)) return;
     const composer = this.#deps.adapter.findComposer(this.#deps.doc);
-    if (!composer || !(event.target instanceof Node) || !composer.contains(event.target)) return;
-    this.#intercept(event, composer);
+    if (composer?.contains(event.target)) {
+      this.#intercept(event, composer);
+      return;
+    }
+    const editor = editorAround(event.target);
+    if (editor) this.#intercept(event, editor, editor);
   };
 
   readonly #onClick = (event: MouseEvent): void => {
+    if (!(event.target instanceof Element)) return;
     const button = this.#deps.adapter.findSendButton(this.#deps.doc);
-    if (!button || !(event.target instanceof Node) || !button.contains(event.target)) return;
-    const composer = this.#deps.adapter.findComposer(this.#deps.doc);
-    if (composer) this.#intercept(event, composer);
+    if (button?.contains(event.target)) {
+      const composer = this.#deps.adapter.findComposer(this.#deps.doc);
+      if (composer) this.#intercept(event, composer);
+      return;
+    }
+    // Any other submit-like button that belongs to an editor ("Verzenden", "Opslaan", type=submit).
+    const other = event.target.closest<HTMLElement>("button, [role='button'], input[type='submit']");
+    if (!other || !isSubmitLike(other)) return;
+    const editor = editorNear(other);
+    if (editor) this.#intercept(event, editor, other);
   };
 
   readonly #onSubmit = (event: SubmitEvent): void => {
@@ -86,7 +103,8 @@ export class SendGuard {
     this.#intercept(event, composer);
   };
 
-  #intercept(event: Event, composer: HTMLElement): void {
+  /** `trigger` is the control to use again for sending; without it, the site's main send button. */
+  #intercept(event: Event, composer: HTMLElement, trigger?: HTMLElement): void {
     if (this.#bypass) return; // our own re-send
     if (this.#busy) {
       // A review is already open: swallow repeated clicks and Enters.
@@ -114,12 +132,18 @@ export class SendGuard {
     event.preventDefault();
     event.stopImmediatePropagation();
     this.#busy = true;
-    void this.#handle(composer, text, detections, settings).finally(() => {
+    void this.#handle(composer, text, detections, settings, trigger).finally(() => {
       this.#busy = false;
     });
   }
 
-  async #handle(composer: HTMLElement, text: string, detections: Detection[], settings: Settings): Promise<void> {
+  async #handle(
+    composer: HTMLElement,
+    text: string,
+    detections: Detection[],
+    settings: Settings,
+    trigger: HTMLElement | undefined,
+  ): Promise<void> {
     const decision: ReviewDecision = settings.preview
       ? await this.#deps.ui.review({
           text,
@@ -133,7 +157,7 @@ export class SendGuard {
       return;
     }
     if (decision.action === "original" || decision.detections.length === 0) {
-      this.#send(composer);
+      this.#send(composer, trigger);
       return;
     }
 
@@ -156,14 +180,18 @@ export class SendGuard {
       return;
     }
     this.#replaced += result.replacements.length;
-    this.#send(composer);
+    this.#send(composer, trigger);
   }
 
   /** Trigger the site's own send, letting our listeners step aside once. */
-  #send(composer: HTMLElement): void {
+  #send(composer: HTMLElement, trigger?: HTMLElement): void {
     this.#bypass = true;
     try {
-      const button = this.#deps.adapter.findSendButton(this.#deps.doc);
+      if (trigger && trigger !== composer) {
+        trigger.click();
+        return;
+      }
+      const button = trigger === composer ? null : this.#deps.adapter.findSendButton(this.#deps.doc);
       if (button && !(button as HTMLButtonElement).disabled) {
         button.click();
       } else {
@@ -173,6 +201,36 @@ export class SendGuard {
       this.#bypass = false;
     }
   }
+}
+
+const EDITOR = 'textarea, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]';
+const SUBMIT_WORDS = /\b(send|submit|save|verzend|verzenden|versturen|verstuur|opslaan|bewaar|bijwerken|update)\b/i;
+
+/** The editor (textarea or contenteditable root) that contains `node`, outside Waakhond's own UI. */
+function editorAround(node: Node): HTMLElement | null {
+  const el = node instanceof Element ? node : node.parentElement;
+  let editor = el?.closest<HTMLElement>(EDITOR) ?? null;
+  // For nested contenteditable, use the outermost root.
+  while (editor?.parentElement?.closest(EDITOR)) editor = editor.parentElement.closest<HTMLElement>(EDITOR);
+  if (!editor || editor.closest("[data-waakhond-ui]")) return null;
+  return editor;
+}
+
+function isSubmitLike(button: HTMLElement): boolean {
+  if (button.getAttribute("type") === "submit") return true;
+  const label = `${button.getAttribute("aria-label") ?? ""} ${button.textContent ?? ""} ${button.dataset.testid ?? ""}`;
+  return SUBMIT_WORDS.test(label);
+}
+
+/** The single editor in the button's form, or in the closest ancestor (up to 5 levels) that holds one. */
+function editorNear(button: HTMLElement): HTMLElement | null {
+  let scope: HTMLElement | null = button.closest("form") ?? button.parentElement;
+  for (let level = 0; scope && level < 5; level++, scope = scope.parentElement) {
+    const editors = [...scope.querySelectorAll<HTMLElement>(EDITOR)].filter((e) => !e.parentElement?.closest(EDITOR));
+    if (editors.length === 1) return editorAround(editors[0] as HTMLElement);
+    if (editors.length > 1) return null;
+  }
+  return null;
 }
 
 function safeRead(composer: HTMLElement): string | undefined {

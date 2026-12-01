@@ -70,6 +70,32 @@ describe("ReplyRestorer", () => {
     expect(visibleText(reply)).toBe("Dag Sanne, uw BSN 111222333");
   });
 
+  it("rebuilds cleanly when a placeholder BEFORE a restored one becomes known later", async () => {
+    const { p, reply } = setup(); // PERSOON_1 = Sanne
+    const own = document.createTextNode("A [PERSOON_2] B [PERSOON_1] C");
+    reply.append(own);
+    await flush();
+    expect(visibleText(reply)).toBe("A [PERSOON_2] B Sanne C");
+    p.pseudonymize("Hoi Daan"); // PERSOON_2 = Daan
+    reply.append(document.createElement("span")); // any DOM change
+    await flush();
+    await flush();
+    expect(visibleText(reply)).toBe("A Daan B Sanne C");
+    restorer!.removeAll();
+    expect(own.data).toBe("A [PERSOON_2] B [PERSOON_1] C");
+  });
+
+  it("restores a placeholder AFTER a restored one once it becomes known", async () => {
+    const { p, reply } = setup();
+    reply.append(document.createTextNode("A [PERSOON_1] B [PERSOON_2] C"));
+    await flush();
+    p.pseudonymize("Hoi Daan");
+    reply.append(document.createElement("span"));
+    await flush();
+    await flush();
+    expect(visibleText(reply)).toBe("A Sanne B Daan C");
+  });
+
   it("restores placeholders in replies that appear later", async () => {
     const { reply } = setup();
     reply.innerHTML = "<p>Beste <strong>[PERSOON_1]</strong>, uw BSN [BSN_1] is bekend.</p>";

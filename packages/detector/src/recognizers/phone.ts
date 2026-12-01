@@ -5,10 +5,12 @@ import type { Detection } from "../types.ts";
  * Dutch phone numbers:
  *  - national: 0 + 9 digits (06 mobile, 010/020/0172 ... landlines)
  *  - international: +31 or 0031, optional "(0)", then 9 digits
+ *  - an area code in brackets: "(020) 1234567", "(0172) 123456"; the
+ *    total is checked below, so the bracket branch may take 5-8 digits
  * A single space or dash may sit between any two digits.
  */
 const PHONE_PATTERN =
-  /(?<![\w+])(?:(?:\+|00)31[ -]?(?:\(0\)[ -]?)?[1-9]|0[1-9]|\(0[1-9]\d{0,2}\)[ ]?)(?:[ -]?\d){7,8}(?![\w]|[ -]?\d)/g;
+  /(?<![\w+])(?:(?:(?:\+|00)31[ -]?(?:\(0\)[ -]?)?[1-9]|0[1-9])(?:[ -]?\d){7,8}|\(0[1-9]\d{0,2}\)[ ]?(?:[ -]?\d){5,8})(?![\w]|[ -]?\d)/g;
 
 /** Numbers that are not personal: free-phone and paid service lines, machine-to-machine. */
 const SERVICE_PREFIXES = ["0800", "090", "097"];

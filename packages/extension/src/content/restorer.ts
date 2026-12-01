@@ -34,6 +34,8 @@ interface Group {
   expected: string;
   /** The site's original text, put back when Waakhond is switched off. */
   original: string;
+  /** How many placeholders of `original` were known when we split it. */
+  known: number;
   added: Node[];
 }
 
@@ -55,6 +57,7 @@ export class ReplyRestorer {
   readonly #root: Node;
   readonly #pseudonymizer: Pseudonymizer;
   readonly #groups = new Set<Group>();
+  readonly #anchors = new WeakSet<Text>();
   readonly #ours = new WeakSet<Node>();
   #observer: MutationObserver | undefined;
   #scheduled = false;
@@ -96,11 +99,17 @@ export class ReplyRestorer {
   /** Scan the whole root now. */
   restoreNow(): void {
     // 1. Groups whose site node was removed or rewritten: drop our nodes.
+    //    Groups whose original text now holds more known placeholders (one became
+    //    known after we split): put the original back and split it again, whole.
+    //    A live anchor is never split a second time.
     const rebuild: Text[] = [];
     for (const group of this.#groups) {
       if (!group.anchor.isConnected) this.#undo(group, false);
       else if (group.anchor.data !== group.expected) {
         this.#undo(group, false);
+        rebuild.push(group.anchor);
+      } else if (this.#knownIn(group.original) !== group.known) {
+        this.#undo(group, true);
         rebuild.push(group.anchor);
       }
     }
@@ -112,7 +121,7 @@ export class ReplyRestorer {
     const todo: Text[] = [...rebuild];
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const text = node as Text;
-      if (this.#ours.has(text) || rebuild.includes(text)) continue;
+      if (this.#ours.has(text) || this.#anchors.has(text) || rebuild.includes(text)) continue;
       if (HAS_PLACEHOLDER.test(text.data) && !isExcluded(text)) todo.push(text);
     }
     for (const text of todo) this.#split(text);
@@ -140,8 +149,16 @@ export class ReplyRestorer {
     const expected = data.slice(0, first);
     anchor.data = expected;
     parent.insertBefore(fragmentOf(doc, pieces), anchor.nextSibling);
-    this.#groups.add({ anchor, expected, original: data, added: pieces });
+    this.#groups.add({ anchor, expected, original: data, known: this.#knownIn(data), added: pieces });
+    this.#anchors.add(anchor);
     this.#restored += pieces.filter((p) => p instanceof Element).length;
+  }
+
+  /** Number of placeholders in `text` that this tab can restore. */
+  #knownIn(text: string): number {
+    let n = 0;
+    for (const m of text.matchAll(PLACEHOLDER)) if (this.#pseudonymizer.restore(m[0]) !== m[0]) n++;
+    return n;
   }
 
   #text(doc: Document, data: string): Text {
@@ -170,6 +187,7 @@ export class ReplyRestorer {
     for (const node of group.added) node.parentNode?.removeChild(node);
     if (putBack && group.anchor.isConnected && group.anchor.data === group.expected) group.anchor.data = group.original;
     this.#groups.delete(group);
+    this.#anchors.delete(group.anchor);
   }
 
   #schedule(): void {

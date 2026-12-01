@@ -29,10 +29,23 @@ export interface PseudonymizeOptions extends DetectOptions {
  * nothing is persisted, and `clear()` forgets everything. The same value always
  * gets the same placeholder, so the AI can still tell people apart.
  */
+export interface PseudonymizerOptions {
+  /**
+   * Placeholders that must not be issued, for example because an earlier session
+   * left them on the page. Reusing one would make "[PERSOON_1]" mean two people.
+   */
+  isReserved?: (placeholder: string) => boolean;
+}
+
 export class Pseudonymizer {
+  readonly #isReserved: (placeholder: string) => boolean;
   readonly #byKey = new Map<string, string>(); // normalised value -> placeholder
   readonly #byPlaceholder = new Map<string, string>(); // placeholder -> original value
   readonly #counters = new Map<PiiType, number>();
+
+  constructor(options: PseudonymizerOptions = {}) {
+    this.#isReserved = options.isReserved ?? (() => false);
+  }
 
   /** Run the detector with the given options. */
   findAll(text: string, options: DetectOptions = {}): Detection[] {
@@ -90,18 +103,25 @@ export class Pseudonymizer {
     const key = `${type}:${normalise(type, value)}`;
     const existing = this.#byKey.get(key) ?? draft.get(key);
     if (existing !== undefined) return existing;
-    const n = (counters.get(type) ?? this.#counters.get(type) ?? 0) + 1;
+    const n = this.#nextFree(type, counters.get(type) ?? this.#counters.get(type) ?? 0);
     counters.set(type, n);
     const placeholder = `[${type}_${n}]`;
     draft.set(key, placeholder);
     return placeholder;
   }
 
+  /** The next number after `last` whose placeholder is not reserved. */
+  #nextFree(type: PiiType, last: number): number {
+    let n = last + 1;
+    while (this.#isReserved(`[${type}_${n}]`)) n++;
+    return n;
+  }
+
   #placeholderFor(type: PiiType, value: string): string {
     const key = `${type}:${normalise(type, value)}`;
     const existing = this.#byKey.get(key);
     if (existing !== undefined) return existing;
-    const n = (this.#counters.get(type) ?? 0) + 1;
+    const n = this.#nextFree(type, this.#counters.get(type) ?? 0);
     this.#counters.set(type, n);
     const placeholder = `[${type}_${n}]`;
     this.#byKey.set(key, placeholder);

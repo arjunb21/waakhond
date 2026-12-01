@@ -5,6 +5,7 @@ import { isPopupMessage } from "../shared/messages.ts";
 import type { StatusResponse } from "../shared/messages.ts";
 import { DEFAULT_SETTINGS, parseSettings, SETTINGS_KEY } from "../shared/settings.ts";
 import type { Settings } from "../shared/settings.ts";
+import { placeholderOnPage } from "./reserved.ts";
 import { ReplyRestorer } from "./restorer.ts";
 import { ReviewPanel } from "./review-panel.ts";
 import { SendGuard } from "./send-guard.ts";
@@ -43,7 +44,8 @@ function start(adapter: SiteAdapter): void {
     if (area === "local" && change) settings = parseSettings(change.newValue);
   });
 
-  const pseudonymizer = new Pseudonymizer();
+  // Never reuse a placeholder number that an earlier session left visible on the page.
+  const pseudonymizer = new Pseudonymizer({ isReserved: (p) => placeholderOnPage(document, p) });
   const panel = new ReviewPanel(document, () => adapter.findComposer(document));
   const guard = new SendGuard({ doc: document, win: window, adapter, pseudonymizer, ui: panel, getSettings: () => settings });
   const restorer = new ReplyRestorer(document.body, pseudonymizer);

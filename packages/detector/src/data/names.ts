@@ -214,5 +214,8 @@ export const NOT_NAMES: ReadonlySet<string> = new Set(
   Lieve Liefste Geachte Vanmorgen Vannacht Overmorgen Eergisteren Inmiddels Binnenkort Zojuist Net Even Zeker Mevr
   Volgens Voorbeeld Deadline Planning Project Status Update Vraag Antwoord Taak Actie Besluit Conclusie Advies
   Eerste Tweede Laatste Graag Hartelijke Hartelijk
+  Bel Bellen Mail Mailen Stuur Sturen App Appen Vraag Vragen Zeg Geef Laat Check Bekijk Lees Schrijf Maak Plan Neem
+  Help Herinner Informeer Vat Herschrijf Vertaal Controleer Beantwoord Antwoord Feliciteer Bedank Nodig Uitnodigen
+  Meld Regel Zoek Noteer Verstuur Stuurt Belt Mailt Vraagt Zegt Geeft Wil Kan Moet Mag Zal Graag Gefeliciteerd
 `),
 );
