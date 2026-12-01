@@ -7,6 +7,8 @@ import {
   COMPANY_WORDS,
   FIRST_NAMES,
   GREETING_WORDS,
+  GROUP_WORDS,
+  NAME_FIELD_LABELS,
   NOT_NAMES,
   PARTICLES,
   SURNAMES,
@@ -57,7 +59,7 @@ const GAP = String.raw`[ \t]`;
 const SURNAME = String.raw`(?:${PART}${GAP}){0,3}${CAP}(?:-(?:${PART}${GAP}){0,2}${CAP})*`;
 const INITIALS = String.raw`(?:\p{Lu}\.${GAP}?){1,4}`;
 /** A name phrase: initials + surname, or one or more given names and an optional surname. */
-const NAME_PHRASE = String.raw`(?:${INITIALS}${SURNAME}|${CAP_WORD}(?:${GAP}${SURNAME}){0,3})`;
+const NAME_PHRASE = String.raw`(?:${INITIALS}${SURNAME}|${CAP_WORD}(?:${GAP}${SURNAME}){0,3}|${SURNAME})`;
 
 const NOT_LETTER_BEFORE = String.raw`(?<![\p{L}\p{M}\d.@])`;
 
@@ -71,6 +73,10 @@ const GREETING_RE = new RegExp(
 );
 const CLOSING_RE = new RegExp(
   `${NOT_LETTER_BEFORE}(?:${firstLetterEitherCase(CLOSING_WORDS)})[ \\t]*[,.!]?[ \\t]*\\n[ \\t]*(${NAME_PHRASE})`,
+  "gu",
+);
+const FIELD_RE = new RegExp(
+  `(?<![\\p{L}\\p{M}])(?:${firstLetterEitherCase(NAME_FIELD_LABELS)})${GAP}*:${GAP}*(${NAME_PHRASE})`,
   "gu",
 );
 const INITIALS_RE = new RegExp(`${NOT_LETTER_BEFORE}(${INITIALS}${SURNAME})`, "gu");
@@ -181,7 +187,11 @@ export function findPersons(text: string): Detection[] {
     const s = groupStart(m, g);
     if (/^\p{Ll}/u.test(g)) {
       const cap = g.charAt(0).toUpperCase() + g.slice(1);
-      if (FIRST_NAMES.has(cap)) spans.push({ start: s, end: s + g.length });
+      // "hey quirine," : a lowercase word between a greeting and a comma addresses someone.
+      // Only for chat-style greetings written in lower case ("hey quirine,", not "Beste klant,").
+      const greetingIsLower = /^\p{Ll}/u.test(m[0]);
+      const addressed = greetingIsLower && text[s + g.length] === "," && !GROUP_WORDS.has(g);
+      if (isFirstName(cap) || addressed) spans.push({ start: s, end: s + g.length });
     } else {
       add(s, s + g.length);
     }
@@ -194,11 +204,29 @@ export function findPersons(text: string): Detection[] {
     add(s, s + g.length);
   }
 
-  // 2c. Mentions: "@sanne".
+  // 2c. Mentions: "@sanne". In chat an @-handle is a person unless it names a group.
   for (const m of text.matchAll(MENTION_RE)) {
     const g = m[1] ?? "";
+    // Known names always count; other handles only when written in lower case like a
+    // person's chat handle ("@germaine"), since capitalised handles are often brands.
     const cap = g.charAt(0).toUpperCase() + g.slice(1);
-    if (FIRST_NAMES.has(cap) || SURNAMES.has(cap)) spans.push({ start: m.index + 1, end: m.index + 1 + g.length });
+    const known = isFirstName(cap) || SURNAMES.has(cap);
+    const personLike = /^\p{Ll}+$/u.test(g) && g.length <= 12 && !GROUP_WORDS.has(g);
+    if (known || personLike) spans.push({ start: m.index + 1, end: m.index + 1 + g.length });
+  }
+
+  // 2d. Form fields: "Naam: Anissa Kloosterboer", "Aanvrager: ...". Fields like "Aan:" can
+  // also hold a company, so the value must look like a person: a listed name, initials,
+  // or at least two name words.
+  for (const m of text.matchAll(FIELD_RE)) {
+    const g = m[1] ?? "";
+    const s = groupStart(m, g);
+    const span = trimPhrase(text, s, s + g.length);
+    if (!span || isCompany(text, span)) continue;
+    const value = text.slice(span.start, span.end);
+    const tokens = value.split(/[ \t]+/).filter((w) => !PARTICLE_SET.has(w));
+    const hasKnown = tokens.some((w) => isFirstName(w) || SURNAMES.has(w));
+    if (hasKnown || /^\p{Lu}\./u.test(value) || tokens.length >= 2) spans.push(span);
   }
 
   // 3. Initials: "J.P. de Vries", "A. Bakker".

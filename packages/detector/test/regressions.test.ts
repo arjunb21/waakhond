@@ -42,6 +42,41 @@ describe("names: error-analysis round 1", () => {
   });
 });
 
+describe("names: error-analysis round 2", () => {
+  it("finds a particle surname right after a title", () => {
+    expect(found("Geachte heer van Zuylen,", "PERSOON")).toEqual(["van Zuylen"]);
+    expect(found("Beste mevrouw ter Beek,", "PERSOON")).toEqual(["ter Beek"]);
+  });
+
+  it("treats @-mentions and chat greetings of ambiguous first names as names", () => {
+    expect(found("@roos kun jij dit delen?", "PERSOON")).toEqual(["roos"]);
+    expect(found("hoi fleur, ben je er?", "PERSOON")).toEqual(["fleur"]);
+  });
+
+  it("knows the most common Dutch given names", () => {
+    expect(found("hoi noa kun je bellen?", "PERSOON")).toEqual(["noa"]);
+    expect(found("Kun jij dit aan Tess doorsturen?", "PERSOON")).toEqual(["Tess"]);
+  });
+});
+
+describe("names: error-analysis round 3 (generic clues for unlisted names)", () => {
+  it("treats the value of a name field in a form as a name", () => {
+    expect(found("Naam: Anissa Kloosterboer\nGeboortedatum: 1-2-1990", "PERSOON")).toEqual(["Anissa Kloosterboer"]);
+    expect(found("Gegevens partner: Yfke Sluijter, geboren 1990", "PERSOON")).toEqual(["Yfke Sluijter"]);
+    expect(found("Aan: Benthe Heemskerk\nTulpenhof 190", "PERSOON")).toEqual(["Benthe Heemskerk"]);
+  });
+
+  it("treats any @-mention as a person except group handles", () => {
+    expect(found("@germaine kun jij dit delen?", "PERSOON")).toEqual(["germaine"]);
+    expect(found("@iedereen en @team: borrel om 5", "PERSOON")).toEqual([]);
+  });
+
+  it("treats the word between a chat greeting and a comma as a name", () => {
+    expect(found("hey quirine, kun je me bellen?", "PERSOON")).toEqual(["quirine"]);
+    expect(found("hoi allemaal, de borrel is om 5", "PERSOON")).toEqual([]);
+  });
+});
+
 describe("addresses and postcodes: error-analysis round 1", () => {
   it("finds a street without a street suffix when a postcode follows", () => {
     expect(found("Daan\nDamrak 11\n9190 AZ Amsterdam", "ADRES")).toEqual(["Damrak 11"]);

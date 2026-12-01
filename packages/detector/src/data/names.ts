@@ -29,6 +29,9 @@ export const FIRST_NAMES: ReadonlySet<string> = new Set(
   Sabine Sam Samira Sanne Sara Sarah Sander Sandra Saskia Sem Senna Serkan Shanti Simone Sjaak Sjoerd Soufiane Sophie
   Stefan Stijn Suzanne Sven Tamara Tanja Teun Thijs Thomas Tim Tineke Tobias Tom Tomasz Ton Twan Ugur Vera Victor
   Vincent Wendy Wessel Willem Wim Wouter Yara Yasmina Yasmine Yusuf Yvonne Zainab Zeynep Zoë
+  Noa Noah Fenna Tess Jasmijn Finn Levi Jayden Evi Liv Lynn Elin Nova Fien Zara Luna Mia Nour Noud Siem Jens Ties
+  Olivier Boaz Mason Sofie Sophia Lina Lieke Merel Marit Femke Lotte Esmée Jade Elin Hailey Amira Mohammed Ahmet
+  Ayla Yasmin Rayan Adam Ilyas Younes Sami Riley Owen Dex Vince Hannes Joep Stan Niek Rens Wout Jurre Sepp Bente
 `),
 );
 
@@ -103,6 +106,21 @@ export const GREETING_WORDS: readonly string[] = [
   "beste", "lieve", "liefste", "hoi", "hoihoi", "hey", "hee", "hai", "hallo", "hello", "hi", "dag", "goedemorgen",
   "goedemiddag", "goedenavond", "dear", "geachte", "yo", "doei", "dankjewel", "bedankt", "thanks", "sorry",
 ];
+
+/** Form field labels whose value is a person's name: "Naam: ...", "Aanvrager: ...". */
+export const NAME_FIELD_LABELS: readonly string[] = [
+  "naam", "volledige naam", "voornaam", "achternaam", "aan", "van", "aanvrager", "cliënt", "client", "patiënt", "patient",
+  "contactpersoon", "werknemer", "medewerker", "huurder", "verhuurder", "koper", "verkoper", "partner",
+  "gegevens partner", "behandelaar", "ondertekend", "ouder", "verzorger", "leerling", "rekeninghouder",
+  "naam rekeninghouder", "t\\.n\\.v\\.", "tnv", "cc", "bezorgd bij", "gemachtigde", "melder", "klant",
+];
+
+/** Words that follow a greeting or an @ but address a group, not a person. */
+export const GROUP_WORDS: ReadonlySet<string> = new Set(
+  words(`allemaal iedereen team jij jullie daar allen mensen collega collegas collega's dames heren schat lieverd
+  man gast buur maat lieve hier here all channel everyone admin support info hoi hey hallo dag klant klanten lezer
+  lezers meneer mevrouw heer vriend vrienden vriendin buurman buurvrouw familie ouders kinderen jongens meiden`),
+);
 
 /** Closings: the next line usually holds the sender's name. */
 export const CLOSING_WORDS: readonly string[] = [
