@@ -292,6 +292,36 @@ describe("SendGuard", () => {
       }
     });
 
+    it("blocks the send when the clicked button could send two editors that both hold personal data", async () => {
+      ctx = setup({ action: "replace", detections: [] });
+      const { edit, save } = addEditBox();
+      const notices: string[] = [];
+      const reviews: ReviewRequest[] = [];
+      const guard = new SendGuard({
+        doc: document,
+        win: window,
+        adapter: { id: "chatgpt", name: "t", hostnames: [], findComposer: () => ctx.composer, findSendButton: () => save },
+        pseudonymizer: new Pseudonymizer(),
+        ui: { review: (r) => (reviews.push(r), Promise.resolve({ action: "replace", detections: r.detections })), notify: (m) => notices.push(m) },
+        getSettings: () => DEFAULT_SETTINGS,
+      });
+      ctx.guard.detach();
+      guard.attach();
+      try {
+        const saved: string[] = [];
+        save.addEventListener("click", () => saved.push(edit.value));
+        ctx.composer.value = "Hoi Sanne";
+        edit.value = "Mijn BSN is 111222333";
+        save.click();
+        await flush();
+        expect(saved).toEqual([]);
+        expect(reviews).toHaveLength(0);
+        expect(notices).toHaveLength(1);
+      } finally {
+        guard.detach();
+      }
+    });
+
     it("leaves unrelated buttons alone", async () => {
       ctx = setup((r) => ({ action: "replace", detections: r.detections }));
       const { edit, save } = addEditBox();

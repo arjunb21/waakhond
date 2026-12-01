@@ -75,11 +75,11 @@ export class SendGuard {
     if (!(event.target instanceof Node)) return;
     const composer = this.#deps.adapter.findComposer(this.#deps.doc);
     if (composer?.contains(event.target)) {
-      this.#intercept(event, composer);
+      this.#intercept(event, [composer]);
       return;
     }
     const editor = editorAround(event.target);
-    if (editor) this.#intercept(event, editor, editor);
+    if (editor) this.#intercept(event, [editor], editor);
   };
 
   readonly #onClick = (event: MouseEvent): void => {
@@ -88,63 +88,77 @@ export class SendGuard {
     if (button?.contains(event.target)) {
       // Check every editor this button could send: the main composer AND the editor
       // next to the button (a look-alike "Send message" may belong to the box for
-      // editing an earlier message). Checking only one of them could let the other
-      // one's text out unchecked, so the first one with personal data stops the send.
+      // editing an earlier message). The decision covers all of them at once, and
+      // the re-send uses the very button the user clicked.
       const composer = this.#deps.adapter.findComposer(this.#deps.doc);
       const near = editorNear(button);
-      if (composer && this.#intercept(event, composer)) return;
-      if (near && near !== composer) this.#intercept(event, near, button);
+      const candidates = [composer, near].filter((e, i, all): e is HTMLElement => !!e && all.indexOf(e) === i);
+      this.#intercept(event, candidates, button);
       return;
     }
     // Any other submit-like button that belongs to an editor ("Verzenden", "Opslaan", type=submit).
     const other = event.target.closest<HTMLElement>("button, [role='button'], input[type='submit']");
     if (!other || !isSubmitLike(other)) return;
     const editor = editorNear(other);
-    if (editor) this.#intercept(event, editor, other);
+    if (editor) this.#intercept(event, [editor], other);
   };
 
   readonly #onSubmit = (event: SubmitEvent): void => {
     const composer = this.#deps.adapter.findComposer(this.#deps.doc);
     if (!composer || !(event.target instanceof Node) || !event.target.contains(composer)) return;
-    this.#intercept(event, composer);
+    this.#intercept(event, [composer]);
   };
 
   /**
-   * `trigger` is the control to use again for sending; without it, the site's main send button.
-   * Returns true when the send was stopped (for review, while busy, or because it could not be read).
+   * Decide for one send attempt. `candidates` are all editors this action could
+   * send; `trigger` is the control to use again for sending (default: the
+   * composer's own send button, or Enter in the composer).
+   *  - nothing personal in any candidate: let the site send
+   *  - personal data in exactly one: stop, review that one, re-send with `trigger`
+   *  - personal data in more than one, or an editor that cannot be read: stop and say so
    */
-  #intercept(event: Event, composer: HTMLElement, trigger?: HTMLElement): boolean {
-    if (this.#bypass) return false; // our own re-send
-    if (this.#busy) {
-      // A review is already open: swallow repeated clicks and Enters.
+  #intercept(event: Event, candidates: HTMLElement[], trigger?: HTMLElement): void {
+    if (this.#bypass) return; // our own re-send
+    const stop = () => {
       event.preventDefault();
       event.stopImmediatePropagation();
-      return true;
+    };
+    if (this.#busy) {
+      stop(); // a review is already open: swallow repeated clicks and Enters
+      return;
     }
     const settings = this.#deps.getSettings();
-    if (!settings.enabled) return false;
+    if (!settings.enabled) return;
 
-    let text: string;
-    try {
-      text = readComposerText(composer);
-    } catch {
-      // We could not account for every character in the editor: never send blind.
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      this.#deps.ui.notify("Waakhond kon je bericht niet volledig lezen en heeft het niet verstuurd.");
-      return true;
+    const dirty: { editor: HTMLElement; text: string; detections: Detection[] }[] = [];
+    for (const editor of candidates) {
+      let text: string;
+      try {
+        text = readComposerText(editor);
+      } catch {
+        // We could not account for every character in an editor: never send blind.
+        stop();
+        this.#deps.ui.notify("Waakhond kon je bericht niet volledig lezen en heeft het niet verstuurd.");
+        return;
+      }
+      if (text.trim() === "") continue;
+      const detections = this.#deps.pseudonymizer.findAll(text, { enabled: settings.types });
+      if (detections.length > 0) dirty.push({ editor, text, detections });
     }
-    if (text.trim() === "") return false;
-    const detections = this.#deps.pseudonymizer.findAll(text, { enabled: settings.types });
-    if (detections.length === 0) return false;
+    if (dirty.length === 0) return;
 
-    event.preventDefault();
-    event.stopImmediatePropagation();
+    stop();
+    if (dirty.length > 1) {
+      this.#deps.ui.notify(
+        "Waakhond ziet persoonsgegevens in meer dan één invoerveld en heeft niets verstuurd. Verstuur ze één voor één.",
+      );
+      return;
+    }
+    const [{ editor, text, detections }] = dirty as [(typeof dirty)[number]];
     this.#busy = true;
-    void this.#handle(composer, text, detections, settings, trigger).finally(() => {
+    void this.#handle(editor, text, detections, settings, trigger).finally(() => {
       this.#busy = false;
     });
-    return true;
   }
 
   async #handle(
@@ -201,7 +215,11 @@ export class SendGuard {
         trigger.click();
         return;
       }
-      const button = trigger === composer ? null : this.#deps.adapter.findSendButton(this.#deps.doc);
+      const candidate = trigger === composer ? null : this.#deps.adapter.findSendButton(this.#deps.doc);
+      // Only use the site's send button if it belongs to this composer's form;
+      // a look-alike elsewhere could send a different editor.
+      const scope = candidate?.closest("form, fieldset");
+      const button = candidate && (!scope || scope.contains(composer)) ? candidate : null;
       if (button && !(button as HTMLButtonElement).disabled) {
         button.click();
       } else {
