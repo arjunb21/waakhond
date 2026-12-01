@@ -61,7 +61,7 @@ Repo notes for whoever resumes:
 
 ## After launch
 - [x] English and Dutch interface + language switch (EN | NL) and language-specific placeholders (DECISIONS.md D21)
-- [ ] Re-record the demo in English (needs the user to reload the extension in Chrome)
+- [x] Demo re-recorded in English on chatgpt.com (docs/images/demo.gif; MP4 for X in the user's Downloads)
 
 ## Needs the user
 - [x] Live tests on chatgpt.com (logged out; the user is not logged in to ChatGPT in Chrome) and claude.ai (logged in), 2026-12-01

@@ -4,7 +4,7 @@ Draft posts, one per milestone. Not posted. Each is at most 280 characters (chec
 
 ## Launch post (with the demo video)
 
-Attach `docs/images/demo.gif` (or the MP4 version in your Downloads folder).
+Attach `docs/images/demo.gif` (or the MP4 version in your Downloads folder). The demo uses the English interface.
 
 I built Waakhond: a Chrome extension that swaps Dutch personal data (BSN, IBAN, names, addresses) for placeholders before your message reaches ChatGPT or Claude, then shows the real values again on your screen.
 
