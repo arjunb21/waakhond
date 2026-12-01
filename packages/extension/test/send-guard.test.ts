@@ -160,6 +160,43 @@ describe("SendGuard", () => {
     expect(ctx.notices.length).toBeGreaterThan(0);
   });
 
+  it("blocks the send when the message cannot be read completely (fail closed)", async () => {
+    ctx = setup({ action: "replace", detections: [] });
+    const div = document.createElement("div");
+    div.contentEditable = "true";
+    div.append("Hoi Sanne");
+    // An editor whose DOM text and readable text disagree.
+    Object.defineProperty(div, "textContent", { get: () => "Hoi Sanne en nog iets verborgens" });
+    const guard = new SendGuard({
+      doc: document,
+      win: window,
+      adapter: { id: "chatgpt", name: "t", hostnames: [], findComposer: () => div, findSendButton: () => ctx.button },
+      pseudonymizer: new Pseudonymizer(),
+      ui: { review: () => Promise.resolve({ action: "cancel" }), notify: (m) => ctx.notices.push(m) },
+      getSettings: () => DEFAULT_SETTINGS,
+    });
+    ctx.guard.detach();
+    guard.attach();
+    ctx.button.click();
+    await flush();
+    expect(ctx.sent).toEqual([]);
+    expect(ctx.notices.length).toBe(1);
+    guard.detach();
+  });
+
+  it("offers the review a preview of the exact placeholders", async () => {
+    let previewText = "";
+    ctx = setup((r) => {
+      previewText = r.preview(r.detections).text;
+      return { action: "cancel" };
+    });
+    ctx.composer.value = "Hoi Sanne";
+    ctx.button.click();
+    await flush();
+    expect(previewText).toBe("Hoi [PERSOON_1]");
+    expect(ctx.pseudonymizer.size).toBe(0);
+  });
+
   it("ignores a second send attempt while the review is open", async () => {
     let resolve: (d: ReviewDecision) => void = () => undefined;
     const ui: ReviewUi = { review: () => new Promise((r) => (resolve = r)), notify: vi.fn() };

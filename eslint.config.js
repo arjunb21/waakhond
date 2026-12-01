@@ -4,7 +4,17 @@ import globals from "globals";
 
 export default tseslint.config(
   {
-    ignores: ["**/dist/**", "**/node_modules/**", "**/node_modules.nosync/**", "coverage/**", "**/*.d.ts"],
+    ignores: [
+      "**/dist/**",
+      "**/dist-dev/**",
+      "**/node_modules/**",
+      "**/node_modules.nosync/**",
+      "coverage/**",
+      "test-results/**",
+      "playwright-report/**",
+      "**/e2e/mock/mock-chat.js",
+      "**/*.d.ts",
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.strict,
@@ -38,7 +48,7 @@ export default tseslint.config(
   },
   {
     // Node scripts (eval, generator, build) may log to the console.
-    files: ["eval/**", "testset/**", "scripts/**", "packages/extension/build.mjs"],
+    files: ["eval/**", "testset/**", "scripts/**", "packages/extension/build.mjs", "packages/extension/e2e/**"],
     rules: { "no-console": "off" },
   },
   {

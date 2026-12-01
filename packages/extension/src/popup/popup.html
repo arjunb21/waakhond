@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Waakhond</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="band">
+      <div class="brand">
+        <img src="icons/icon-32.png" width="20" height="20" alt="" />
+        <h1>Waakhond</h1>
+      </div>
+      <label class="switch" title="Waakhond aan of uit">
+        <input id="enabled" type="checkbox" role="switch" checked />
+        <span class="track" aria-hidden="true"></span>
+        <span class="sr">Waakhond aan</span>
+      </label>
+    </header>
+
+    <main>
+      <p id="state" class="state">Persoonsgegevens worden vervangen voordat je bericht wordt verstuurd.</p>
+
+      <section aria-labelledby="h-check">
+        <h2 id="h-check">Controle</h2>
+        <label class="row">
+          <span class="text">
+            <span class="name">Toon controle vóór verzenden</span>
+            <span class="hint">Uit: vervangen gebeurt zonder vraag.</span>
+          </span>
+          <span class="switch small">
+            <input id="preview" type="checkbox" role="switch" checked />
+            <span class="track" aria-hidden="true"></span>
+          </span>
+        </label>
+      </section>
+
+      <section aria-labelledby="h-types">
+        <h2 id="h-types">Soorten gegevens</h2>
+        <ul id="types" class="types"></ul>
+      </section>
+
+      <section aria-labelledby="h-tab">
+        <h2 id="h-tab">Dit tabblad</h2>
+        <p id="tab-status" class="tab-status">Even kijken…</p>
+        <button id="forget" type="button" class="secondary" disabled>Vergeet alles in dit tabblad</button>
+      </section>
+    </main>
+
+    <footer>
+      <p>100% lokaal. Waakhond doet geen netwerkverzoeken en slaat alleen deze instellingen op.</p>
+    </footer>
+
+    <template id="type-row">
+      <li>
+        <label class="row">
+          <span class="text">
+            <span class="name"></span>
+            <span class="hint"></span>
+          </span>
+          <span class="tag"></span>
+          <span class="switch small">
+            <input type="checkbox" role="switch" />
+            <span class="track" aria-hidden="true"></span>
+          </span>
+        </label>
+      </li>
+    </template>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

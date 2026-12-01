@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="nl" data-waakhond-mock="chatgpt">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mock chatgpt (Waakhond end-to-end test)</title>
+    <link rel="stylesheet" href="mock.css" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body class="chatgpt">
+    <main>
+      <div id="thread"></div>
+      <form id="composer" onsubmit="return false">
+        <div id="editor"></div>
+        <button id="send" data-testid="send-button" aria-label="Send prompt">Send</button>
+      </form>
+    </main>
+    <script src="mock-chat.js"></script>
+  </body>
+</html>

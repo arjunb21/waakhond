@@ -21,6 +21,14 @@ describe("readComposerText / writeComposerText", () => {
     expect(readComposerText(div)).toBe("Beste Sanne,\nGroet");
   });
 
+  it("reads text outside paragraphs too: headings, list items, table cells and bare text", () => {
+    const div = document.createElement("div");
+    div.contentEditable = "true";
+    div.innerHTML = "<h2>Dossier Sanne</h2>los 111222333<p>regel</p><table><tr><td>Daan</td></tr></table>";
+    const text = readComposerText(div);
+    for (const part of ["Dossier Sanne", "los 111222333", "regel", "Daan"]) expect(text).toContain(part);
+  });
+
   it("writes lines back as paragraphs when no editor command is available", () => {
     const div = document.createElement("div");
     div.contentEditable = "true";

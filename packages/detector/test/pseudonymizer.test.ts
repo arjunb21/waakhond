@@ -75,3 +75,14 @@ describe("Pseudonymizer.restore", () => {
     expect(p.size).toBe(0);
   });
 });
+
+describe("Pseudonymizer.preview", () => {
+  it("shows the placeholders that pseudonymize would use, without remembering anything", () => {
+    const p = new Pseudonymizer();
+    p.pseudonymize("Hoi Daan");
+    const preview = p.preview("Hoi Sanne en Daan");
+    expect(preview.text).toBe("Hoi [PERSOON_2] en [PERSOON_1]");
+    expect(p.size).toBe(1);
+    expect(p.pseudonymize("Hoi Sanne en Daan").text).toBe(preview.text);
+  });
+});

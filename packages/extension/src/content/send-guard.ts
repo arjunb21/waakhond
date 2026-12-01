@@ -1,4 +1,4 @@
-import type { Detection, Pseudonymizer } from "@waakhond/detector";
+import type { Detection, Pseudonymizer, PseudonymizeResult } from "@waakhond/detector";
 import type { SiteAdapter } from "../adapters/types.ts";
 import type { Settings } from "../shared/settings.ts";
 import { normalise, readComposerText, writeComposerText } from "./editor.ts";
@@ -6,6 +6,8 @@ import { normalise, readComposerText, writeComposerText } from "./editor.ts";
 export interface ReviewRequest {
   text: string;
   detections: Detection[];
+  /** The message as it would be sent with only `selected` replaced. Remembers nothing. */
+  preview(selected: Detection[]): PseudonymizeResult;
 }
 
 export type ReviewDecision =
@@ -95,7 +97,16 @@ export class SendGuard {
     const settings = this.#deps.getSettings();
     if (!settings.enabled) return;
 
-    const text = readComposerText(composer);
+    let text: string;
+    try {
+      text = readComposerText(composer);
+    } catch {
+      // We could not account for every character in the editor: never send blind.
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      this.#deps.ui.notify("Waakhond kon je bericht niet volledig lezen en heeft het niet verstuurd.");
+      return;
+    }
     if (text.trim() === "") return;
     const detections = this.#deps.pseudonymizer.findAll(text, { enabled: settings.types });
     if (detections.length === 0) return;
@@ -110,7 +121,11 @@ export class SendGuard {
 
   async #handle(composer: HTMLElement, text: string, detections: Detection[], settings: Settings): Promise<void> {
     const decision: ReviewDecision = settings.preview
-      ? await this.#deps.ui.review({ text, detections })
+      ? await this.#deps.ui.review({
+          text,
+          detections,
+          preview: (selected) => this.#deps.pseudonymizer.preview(text, { detections: selected }),
+        })
       : { action: "replace", detections };
 
     if (decision.action === "cancel") {
@@ -123,7 +138,7 @@ export class SendGuard {
     }
 
     // The user may have edited the message while the panel was open.
-    if (readComposerText(composer) !== text) {
+    if (safeRead(composer) !== text) {
       this.#deps.ui.notify("Je bericht is gewijzigd tijdens de controle. Druk opnieuw op verzenden.");
       return;
     }
@@ -132,7 +147,8 @@ export class SendGuard {
     writeComposerText(composer, result.text);
     await settle(this.#deps.win);
 
-    if (normalise(readComposerText(composer)) !== normalise(result.text)) {
+    const written = safeRead(composer);
+    if (written === undefined || normalise(written) !== normalise(result.text)) {
       // Leave the user's text alone: any new send attempt is checked again from scratch.
       this.#deps.ui.notify(
         "Waakhond kon je bericht niet veilig aanpassen en heeft het niet verstuurd. Controleer je bericht en probeer het opnieuw.",
@@ -156,6 +172,14 @@ export class SendGuard {
     } finally {
       this.#bypass = false;
     }
+  }
+}
+
+function safeRead(composer: HTMLElement): string | undefined {
+  try {
+    return readComposerText(composer);
+  } catch {
+    return undefined;
   }
 }
 

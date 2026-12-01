@@ -1,0 +1,143 @@
+/* Waakhond popup: the same Dutch modernist form as the in-page panel. */
+:root {
+  --band: #ffd21f;
+  --band-ink: #141410;
+  --paper: #ffffff;
+  --paper-2: #f6f5f0;
+  --ink: #141410;
+  --ink-2: #55544c;
+  --rule: rgb(20 20 16 / 0.12);
+  --rule-strong: rgb(20 20 16 / 0.3);
+  --tag-bg: #fff4c2;
+  --off: #c9c7bd;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --sans: "Helvetica Neue", Helvetica, "Arial Nova", Arial, system-ui, sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1c1c19;
+    --paper-2: #24241f;
+    --ink: #f2f0e8;
+    --ink-2: #b4b1a5;
+    --rule: rgb(242 240 232 / 0.12);
+    --rule-strong: rgb(242 240 232 / 0.28);
+    --tag-bg: rgb(255 210 31 / 0.16);
+    --off: #4a4943;
+  }
+}
+
+* { box-sizing: border-box; }
+::selection { background: var(--band); color: var(--band-ink); }
+
+html, body { margin: 0; }
+body {
+  width: 340px;
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+.band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: var(--band);
+  color: var(--band-ink);
+}
+.brand { display: flex; align-items: center; gap: 8px; }
+.brand img { display: block; border-radius: 3px; }
+h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+
+.state { margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--rule-strong); color: var(--ink-2); font-size: 12px; }
+body.disabled .state { color: var(--ink); background: var(--paper-2); }
+body.disabled main section { opacity: 0.5; }
+
+section { padding: 12px 14px 10px; border-bottom: 1px solid var(--rule-strong); }
+h2 { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+
+.types { list-style: none; margin: 0; padding: 0; }
+.types li + li { border-top: 1px solid var(--rule); }
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+.text { display: flex; flex-direction: column; min-width: 0; }
+.name { font-weight: 500; }
+.hint { font-size: 11.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tag {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  background: var(--tag-bg);
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  padding: 1px 4px;
+  color: var(--ink);
+}
+.row:has(input:not(:checked)) .tag { opacity: 0.4; text-decoration: line-through; }
+
+/* Switch: a real checkbox with role="switch", drawn as a track and knob. */
+.switch { position: relative; display: inline-flex; flex: none; cursor: pointer; }
+.switch input {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  margin: 0; opacity: 0; cursor: pointer;
+  z-index: 1; /* above the drawn track, so the real control receives the pointer */
+}
+.switch .track {
+  width: 36px; height: 20px;
+  border-radius: 10px;
+  background: var(--off);
+  position: relative;
+  transition: background-color 140ms ease-out;
+}
+.switch .track::after {
+  content: "";
+  position: absolute; top: 2px; left: 2px;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.switch input:checked + .track { background: var(--ink); }
+.switch input:checked + .track::after { transform: translateX(16px); }
+.band .switch input:checked + .track { background: var(--band-ink); }
+.switch.small .track { width: 30px; height: 18px; }
+.switch.small .track::after { width: 14px; height: 14px; }
+.switch.small input:checked + .track::after { transform: translateX(12px); }
+.switch input:focus-visible + .track { outline: 2px solid var(--ink); outline-offset: 2px; }
+.band .switch input:focus-visible + .track { outline-color: var(--band-ink); }
+@media (prefers-color-scheme: dark) {
+  .switch input:checked + .track { background: var(--band); }
+  .switch input:checked + .track::after { background: var(--band-ink); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .switch .track, .switch .track::after { transition: none; }
+}
+
+.tab-status { margin: 0 0 8px; font-variant-numeric: tabular-nums; }
+button {
+  font: inherit;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 4px;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+  cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--ink); }
+button:disabled { color: var(--ink-2); cursor: default; opacity: 0.6; }
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+footer p { margin: 0; padding: 10px 14px 12px; font-size: 11.5px; color: var(--ink-2); }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

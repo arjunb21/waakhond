@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Waakhond",
+  "short_name": "Waakhond",
+  "version": "0.1.0",
+  "description": "Vervangt Nederlandse persoonsgegevens door placeholders voordat ze ChatGPT of Claude bereiken. 100% lokaal.",
+  "minimum_chrome_version": "120",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://chatgpt.com/*", "https://chat.openai.com/*", "https://claude.ai/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Waakhond",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png" }
+  },
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'none'; img-src 'self'; style-src 'self'; default-src 'self'"
+  }
+}

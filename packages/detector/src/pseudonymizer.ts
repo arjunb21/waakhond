@@ -40,13 +40,24 @@ export class Pseudonymizer {
   }
 
   pseudonymize(text: string, options: PseudonymizeOptions = {}): PseudonymizeResult {
+    return this.#run(text, options, true);
+  }
+
+  /** What pseudonymize would produce, without remembering any new values. */
+  preview(text: string, options: PseudonymizeOptions = {}): PseudonymizeResult {
+    return this.#run(text, options, false);
+  }
+
+  #run(text: string, options: PseudonymizeOptions, commit: boolean): PseudonymizeResult {
+    const draft = new Map<string, string>();
+    const draftCounters = new Map<PiiType, number>();
     const detections = [...(options.detections ?? detect(text, options))].sort((a, b) => a.start - b.start);
     const replacements: Replacement[] = [];
     let out = "";
     let cursor = 0;
     for (const d of detections) {
       if (d.start < cursor) continue; // defensive: skip overlaps
-      const placeholder = this.#placeholderFor(d.type, d.text);
+      const placeholder = commit ? this.#placeholderFor(d.type, d.text) : this.#draftPlaceholderFor(d.type, d.text, draft, draftCounters);
       out += text.slice(cursor, d.start) + placeholder;
       cursor = d.end;
       replacements.push({ type: d.type, original: d.text, placeholder, start: d.start, end: d.end });
@@ -73,6 +84,17 @@ export class Pseudonymizer {
     this.#byKey.clear();
     this.#byPlaceholder.clear();
     this.#counters.clear();
+  }
+
+  #draftPlaceholderFor(type: PiiType, value: string, draft: Map<string, string>, counters: Map<PiiType, number>): string {
+    const key = `${type}:${normalise(type, value)}`;
+    const existing = this.#byKey.get(key) ?? draft.get(key);
+    if (existing !== undefined) return existing;
+    const n = (counters.get(type) ?? this.#counters.get(type) ?? 0) + 1;
+    counters.set(type, n);
+    const placeholder = `[${type}_${n}]`;
+    draft.set(key, placeholder);
+    return placeholder;
   }
 
   #placeholderFor(type: PiiType, value: string): string {

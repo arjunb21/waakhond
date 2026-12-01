@@ -19,7 +19,9 @@
     "typecheck": "tsc -p packages/detector --noEmit && tsc -p packages/extension && tsc -p eval",
     "eval": "node eval/run.ts",
     "testset:generate": "node testset/generate.ts && node testset/build-heldout.ts",
-    "check": "npm run lint && npm run typecheck && npm test && npm run eval -- --check"
+    "check": "npm run lint && npm run typecheck && npm test && npm run eval -- --check",
+    "build:dev": "node packages/extension/build.mjs --dev",
+    "test:e2e": "npm run build:dev && playwright test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

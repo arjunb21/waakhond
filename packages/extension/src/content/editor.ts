@@ -12,12 +12,48 @@ export type Composer = HTMLElement;
 const isTextField = (el: Element): el is HTMLTextAreaElement | HTMLInputElement =>
   el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement;
 
-/** The composer's text, one line per paragraph. */
+const BLOCK = new Set([
+  "P", "DIV", "LI", "PRE", "BLOCKQUOTE", "H1", "H2", "H3", "H4", "H5", "H6", "TR", "TABLE", "UL", "OL", "DL", "DT", "DD",
+  "SECTION", "ARTICLE", "HEADER", "FOOTER", "FIGURE", "FIGCAPTION", "HR",
+]);
+
+/**
+ * The composer's text, one line per block.
+ *
+ * Walks every text node (not a list of known tags), so no text can hide from
+ * the detector in an element we did not think of. Blocks become line breaks,
+ * <br> becomes a line break, except ProseMirror's placeholder trailing break.
+ */
 export function readComposerText(el: Composer): string {
   if (isTextField(el)) return el.value;
-  const blocks = el.querySelectorAll("p, div:not(:has(p, div)), li, pre");
-  if (blocks.length === 0) return el.textContent ?? "";
-  return Array.from(blocks, (b) => (b.querySelector("br.ProseMirror-trailingBreak") && b.textContent === "" ? "" : (b.textContent ?? ""))).join("\n");
+  const lines: string[] = [""];
+  const newline = () => {
+    if (lines[lines.length - 1] !== "") lines.push("");
+  };
+  const walk = (node: Node) => {
+    for (const child of Array.from(node.childNodes)) {
+      if (child.nodeType === 3) {
+        lines[lines.length - 1] += (child as Text).data;
+      } else if (child instanceof Element) {
+        if (child.tagName === "BR") {
+          if (!child.classList.contains("ProseMirror-trailingBreak")) lines.push("");
+          continue;
+        }
+        const block = BLOCK.has(child.tagName);
+        if (block) newline();
+        walk(child);
+        if (block) newline();
+      }
+    }
+  };
+  walk(el);
+  while (lines.length > 1 && lines[lines.length - 1] === "") lines.pop();
+  const text = lines.join("\n");
+
+  // Fail closed: every non-space character in the editor must be in what we read.
+  const seen = (el.textContent ?? "").replace(/\s/g, "");
+  if (seen !== text.replace(/\s/g, "")) throw new Error("Waakhond could not read the whole message");
+  return text;
 }
 
 /**

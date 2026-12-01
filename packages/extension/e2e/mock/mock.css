@@ -1,0 +1,13 @@
+/* Just enough layout to look like a chat page; the dark class mimics a dark theme. */
+body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #fff; color: #111; }
+body.dark { background: #212121; color: #ececec; }
+main { max-width: 760px; margin: 0 auto; padding: 24px 16px 160px; }
+.msg { margin: 12px 0; padding: 10px 14px; border-radius: 12px; }
+.msg.user { background: #f0f0f0; margin-left: 20%; }
+body.dark .msg.user { background: #303030; }
+form, fieldset { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(720px, 92vw);
+  display: flex; gap: 8px; align-items: flex-end; border: 1px solid #ccc; border-radius: 16px; padding: 10px; background: inherit; margin: 0; }
+#editor { flex: 1; min-width: 0; }
+.ProseMirror { min-height: 24px; outline: none; white-space: pre-wrap; }
+.ProseMirror p { margin: 0; }
+button { height: 32px; }

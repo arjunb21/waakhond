@@ -1,23 +1,58 @@
 import { PII_TYPES } from "@waakhond/detector";
 import type { Pseudonymizer } from "@waakhond/detector";
 
-/** Cheap pre-check before calling restore on a text node. */
-const MAYBE_PLACEHOLDER = new RegExp(`(?:${PII_TYPES.join("|")})\\\\?_\\d`);
-
 /** Our own UI is rendered inside an element with this attribute. */
 export const UI_HOST_ATTRIBUTE = "data-waakhond-ui";
+/** Marks the inline elements that show a restored value. */
+export const VALUE_HOST_ATTRIBUTE = "data-waakhond-value";
+
+/** [TYPE_N], \[TYPE\_N\] or a bare TYPE_N, as they appear in rendered replies. */
+const PLACEHOLDER = new RegExp(String.raw`(?:\\?\[)?\b(?:${PII_TYPES.join("|")})\\?_\d{1,4}\b(?:\\?\])?`, "g");
+/** Same pattern without the g flag, for a stateless presence check (a global regex's test() moves lastIndex). */
+const HAS_PLACEHOLDER = new RegExp(PLACEHOLDER.source);
+
+/** Values shown in closed shadow roots. Lives in the extension's isolated world only. */
+const shownValues = new WeakMap<Element, string>();
+
+const VALUE_STYLE = `
+  :host { all: initial; display: inline; font: inherit; color: inherit; }
+  span {
+    font: inherit; color: inherit;
+    text-decoration: underline dotted rgb(214 170 0);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+`;
+
+/** One site-owned text node we split, and the nodes we added after it. */
+interface Group {
+  anchor: Text;
+  /** What we left in the anchor; if the site changes it, we rebuild. */
+  expected: string;
+  /** The site's original text, put back when Waakhond is switched off. */
+  original: string;
+  added: Node[];
+}
 
 /**
- * Puts the real values back into what the user sees.
+ * Shows the real values again in what the user sees, without handing them to the site.
  *
- * It watches the page for new or changed text (the AI's reply streams in) and
- * rewrites text nodes that contain placeholders this tab issued. Only the
- * displayed text changes: the conversation stored by the AI provider keeps the
- * placeholders. Editors are skipped, so what you send is never "restored".
+ * The chat site's own scripts (and any session-replay analytics they run) can
+ * read the page's DOM, so real values never go into it. Instead:
+ *  - the site's text node keeps only the text before the first placeholder;
+ *  - after it we insert our own nodes: plain text pieces, and for each
+ *    placeholder an empty <span data-waakhond-value> whose CLOSED shadow root
+ *    renders the real value. Page scripts see an empty span.
+ *  - we never remove a node the site owns (React would crash on removeChild).
+ *    When the site rewrites or removes its node, we remove only our own nodes
+ *    and build again.
+ * Editors are skipped, so what you send is never "restored".
  */
 export class ReplyRestorer {
   readonly #root: Node;
   readonly #pseudonymizer: Pseudonymizer;
+  readonly #groups = new Set<Group>();
+  readonly #ours = new WeakSet<Node>();
   #observer: MutationObserver | undefined;
   #scheduled = false;
   #restored = 0;
@@ -27,7 +62,12 @@ export class ReplyRestorer {
     this.#pseudonymizer = pseudonymizer;
   }
 
-  /** Number of placeholders swapped back so far. */
+  /** For tests: the value a value-host shows inside its closed shadow root. */
+  static shownValueOf(host: Element): string {
+    return shownValues.get(host) ?? "";
+  }
+
+  /** Number of placeholders shown as real values so far. */
   get restoredCount(): number {
     return this.#restored;
   }
@@ -45,20 +85,88 @@ export class ReplyRestorer {
     this.#observer = undefined;
   }
 
+  /** Remove everything we added and put the site's text back exactly as it was. */
+  removeAll(): void {
+    for (const group of this.#groups) this.#undo(group, true);
+  }
+
   /** Scan the whole root now. */
   restoreNow(): void {
-    if (this.#pseudonymizer.size === 0) return;
-    const doc = this.#root.ownerDocument ?? (this.#root as Document);
-    const walker = doc.createTreeWalker(this.#root, NodeFilter.SHOW_TEXT);
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const text = node as Text;
-      if (!MAYBE_PLACEHOLDER.test(text.data) || isExcluded(text)) continue;
-      const restored = this.#pseudonymizer.restore(text.data);
-      if (restored !== text.data) {
-        this.#restored += countPlaceholders(text.data) - countPlaceholders(restored);
-        text.data = restored;
+    // 1. Groups whose site node was removed or rewritten: drop our nodes.
+    const rebuild: Text[] = [];
+    for (const group of this.#groups) {
+      if (!group.anchor.isConnected) this.#undo(group, false);
+      else if (group.anchor.data !== group.expected) {
+        this.#undo(group, false);
+        rebuild.push(group.anchor);
       }
     }
+    if (this.#pseudonymizer.size === 0) return;
+
+    // 2. Split every text node that holds a known placeholder.
+    const doc = this.#root.ownerDocument ?? (this.#root as Document);
+    const walker = doc.createTreeWalker(this.#root, NodeFilter.SHOW_TEXT);
+    const todo: Text[] = [...rebuild];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node as Text;
+      if (this.#ours.has(text) || rebuild.includes(text)) continue;
+      if (HAS_PLACEHOLDER.test(text.data) && !isExcluded(text)) todo.push(text);
+    }
+    for (const text of todo) this.#split(text);
+  }
+
+  #split(anchor: Text): void {
+    const data = anchor.data;
+    const doc = anchor.ownerDocument;
+    const pieces: Node[] = [];
+    let cursor = 0;
+    let first = -1;
+    for (const m of data.matchAll(PLACEHOLDER)) {
+      const value = this.#pseudonymizer.restore(m[0]);
+      if (value === m[0]) continue; // not one of ours
+      if (first < 0) first = m.index;
+      else pieces.push(this.#text(doc, data.slice(cursor, m.index)));
+      pieces.push(this.#valueHost(doc, value, m[0]));
+      cursor = m.index + m[0].length;
+    }
+    if (first < 0) return;
+    pieces.push(this.#text(doc, data.slice(cursor)));
+
+    const parent = anchor.parentNode;
+    if (!parent) return;
+    const expected = data.slice(0, first);
+    anchor.data = expected;
+    parent.insertBefore(fragmentOf(doc, pieces), anchor.nextSibling);
+    this.#groups.add({ anchor, expected, original: data, added: pieces });
+    this.#restored += pieces.filter((p) => p instanceof Element).length;
+  }
+
+  #text(doc: Document, data: string): Text {
+    const t = doc.createTextNode(data);
+    this.#ours.add(t);
+    return t;
+  }
+
+  #valueHost(doc: Document, value: string, placeholder: string): HTMLElement {
+    const host = doc.createElement("span");
+    host.setAttribute(VALUE_HOST_ATTRIBUTE, "");
+    host.title = `Waakhond: de AI zag ${placeholder.replace(/\\/g, "")}`;
+    const shadow = host.attachShadow({ mode: "closed" });
+    const style = doc.createElement("style");
+    style.textContent = VALUE_STYLE;
+    const span = doc.createElement("span");
+    span.textContent = value;
+    shadow.append(style, span);
+    shownValues.set(host, value);
+    this.#ours.add(host);
+    return host;
+  }
+
+  /** Remove our nodes; optionally put the site's original text (with placeholders) back. */
+  #undo(group: Group, putBack: boolean): void {
+    for (const node of group.added) node.parentNode?.removeChild(node);
+    if (putBack && group.anchor.isConnected && group.anchor.data === group.expected) group.anchor.data = group.original;
+    this.#groups.delete(group);
   }
 
   #schedule(): void {
@@ -71,8 +179,10 @@ export class ReplyRestorer {
   }
 }
 
-function countPlaceholders(text: string): number {
-  return text.match(new RegExp(MAYBE_PLACEHOLDER.source, "g"))?.length ?? 0;
+function fragmentOf(doc: Document, nodes: Node[]): DocumentFragment {
+  const fragment = doc.createDocumentFragment();
+  fragment.append(...nodes);
+  return fragment;
 }
 
 /** Text inside an editor, a form field or our own UI is left alone. */
