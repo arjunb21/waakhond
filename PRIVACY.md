@@ -6,7 +6,7 @@ Waakhond is a browser extension that replaces personal data in messages you type
 
 ## Summary
 
-**Waakhond does not collect, send, sell or share any data. Everything it does happens inside your own browser.**
+**Waakhond handles your personal data only inside your own browser. It never sends, sells or shares any data.**
 
 ## What Waakhond reads
 
@@ -31,7 +31,7 @@ This data is processed in your browser to replace it before sending and to show 
 | Data | Where | How long |
 |---|---|---|
 | Your settings (on/off, which types to replace, whether to show the review) | `chrome.storage.local` on your computer | until you remove the extension |
-| Which placeholder stands for which value | the memory of that browser tab only | until you reload or close the tab, or click **Vergeet alles in dit tabblad** |
+| Which placeholder stands for which value | the memory of that browser tab only | until you reload or close the tab, or click **Forget everything in this tab** (**Vergeet alles in dit tabblad**) |
 
 Personal data is never written to disk by Waakhond and is never stored in the extension's settings.
 
