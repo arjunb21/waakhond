@@ -1,0 +1,14 @@
+{
+  "name": "@waakhond/extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Waakhond Chrome extension (Manifest V3).",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@waakhond/detector": "0.1.0"
+  }
+}
