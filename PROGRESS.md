@@ -62,8 +62,9 @@ Repo notes for whoever resumes:
 ## After launch
 - [x] English and Dutch interface + language switch (EN | NL) and language-specific placeholders (DECISIONS.md D21)
 - [x] Demo re-recorded in English on chatgpt.com (docs/images/demo.gif; MP4 for X in the user's Downloads)
+- [x] GitHub release v1.0.0 with the ready-made ZIP (load unpacked, no build needed); README install section updated
 
 ## Needs the user
 - [x] Live tests on chatgpt.com (logged out; the user is not logged in to ChatGPT in Chrome) and claude.ai (logged in), 2026-12-01
-- [ ] Demo GIF
-- [ ] Chrome Web Store publishing
+- [x] Demo GIF
+- [ ] Chrome Web Store publishing (listing, ZIP and images ready in docs/store/; waiting for the user's developer registration)

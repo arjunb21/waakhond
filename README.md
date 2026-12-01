@@ -79,7 +79,16 @@ On all 600 texts, every structured type (BSN, IBAN, e-mail, phone, postcode) is 
 
 ## Install
 
-Waakhond is not in the Chrome Web Store yet. To install it from source:
+Waakhond is not in the Chrome Web Store yet. You can install it in two ways.
+
+### From the release (no build needed)
+
+1. Download `waakhond-1.0.0.zip` from the [latest release](https://github.com/arjunb21/waakhond/releases/latest) and unzip it.
+2. Open `chrome://extensions` and switch on **Developer mode**.
+3. Click **Load unpacked** and choose the unzipped folder (the one that contains `manifest.json`).
+4. Open chatgpt.com or claude.ai and send a message with (synthetic) personal data.
+
+### From source
 
 ```bash
 git clone https://github.com/arjunb21/waakhond.git
