@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy: Waakhond</title>
+<!-- Generated from PRIVACY.md. No scripts, no trackers, no external resources. -->
+<style>
+  :root { --band:#ffd21f; --ink:#141410; --ink-2:#55544c; --rule:rgb(20 20 16 / .16); color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --ink:#f2f0e8; --ink-2:#b4b1a5; --rule:rgb(242 240 232 / .18); } body { background:#1c1c19; } }
+  body { margin:0; font:16px/1.6 "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif; color:var(--ink); }
+  header { background:var(--band); color:#141410; padding:18px 24px; }
+  header p { margin:0; font-weight:700; font-size:18px; }
+  main { max-width:68ch; margin:0 auto; padding:24px; }
+  h1 { font-size:28px; line-height:1.2; margin:8px 0 4px; letter-spacing:-0.01em; }
+  h2 { font-size:19px; margin:32px 0 6px; }
+  table { border-collapse:collapse; width:100%; font-size:15px; margin:8px 0; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--rule); vertical-align:top; }
+  code { font:14px ui-monospace, Menlo, Consolas, monospace; }
+  a { color:inherit; text-underline-offset:3px; }
+  em { color:var(--ink-2); }
+</style>
+</head>
+<body>
+<header><p>Waakhond</p></header>
+<main>
+<h1>Privacy policy: Waakhond</h1>
+<p><em>Last updated: 1 December 2026</em></p>
+<p>Waakhond is a browser extension that replaces personal data in messages you type into ChatGPT (chatgpt.com, chat.openai.com) and Claude (claude.ai) with placeholders before they are sent, and shows the real values again in the replies on your screen.</p>
+<h2>Summary</h2>
+<p><strong>Waakhond does not collect, send, sell or share any data. Everything it does happens inside your own browser.</strong></p>
+<h2>What Waakhond reads</h2>
+<p>On chatgpt.com, chat.openai.com and claude.ai only, Waakhond reads:</p>
+<ul>
+<li>the text of the message you are about to send, to find personal data in it;</li>
+<li>the text shown on the page, to find its own placeholders (such as <code>[PERSOON_1]</code>) and show the real values in their place.</li>
+</ul>
+<p>It does not run on any other website.</p>
+<h2>What Waakhond stores</h2>
+<table>
+<tr><th>Data</th><th>Where</th><th>How long</th></tr>
+<tr><td>Your settings (on/off, which types to replace, whether to show the review)</td><td><code>chrome.storage.local</code> on your computer</td><td>until you remove the extension</td></tr>
+<tr><td>Which placeholder stands for which value</td><td>the memory of that browser tab only</td><td>until you reload or close the tab, or click <strong>Vergeet alles in dit tabblad</strong></td></tr>
+</table>
+<p>Personal data is never written to disk by Waakhond and is never stored in the extension's settings.</p>
+<h2>What Waakhond sends</h2>
+<p>Nothing. Waakhond makes no network requests: no servers, no analytics, no crash reports, no update checks of its own (Chrome itself updates extensions installed from the Chrome Web Store). The extension's own pages block all network connections through their Content Security Policy.</p>
+<p>The messages you send still go to the AI provider you are using, as they would without Waakhond. If you choose <strong>Vervangen en versturen</strong>, the provider receives the placeholders instead of the replaced values. If you choose <strong>Origineel versturen</strong>, the provider receives your message unchanged. What the provider does with your messages is covered by the provider's own privacy policy.</p>
+<h2>Permissions</h2>
+<table>
+<tr><th>Permission</th><th>Why</th></tr>
+<tr><td><code>storage</code></td><td>to remember your settings</td></tr>
+<tr><td>Access to chatgpt.com, chat.openai.com and claude.ai (content scripts)</td><td>to check messages before they are sent and to show real values in replies</td></tr>
+</table>
+<h2>Limited Use</h2>
+<p>The use of information received by Waakhond is limited to providing its single purpose: replacing personal data in messages to AI chatbots and showing it again locally. Waakhond does not transfer this information to anyone, does not use it for advertising, does not allow humans to read it, and does not use it to determine creditworthiness or for lending purposes.</p>
+<h2>Children</h2>
+<p>Waakhond is not directed at children and collects no information from anyone.</p>
+<h2>Changes</h2>
+<p>Changes to this policy are published in this file in the public repository, with the date at the top.</p>
+<h2>Contact</h2>
+<p>Questions about privacy: open an issue at <a href="https://github.com/arjunb21/waakhond/issues.">https://github.com/arjunb21/waakhond/issues.</a></p>
+</main>
+</body>
+</html>

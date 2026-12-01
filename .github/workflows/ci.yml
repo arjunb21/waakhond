@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   check:
+    name: Lint, types, unit tests, evaluation, build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -34,3 +35,18 @@ jobs:
         with:
           name: eval-results
           path: eval/RESULTS.md
+
+  e2e:
+    name: End-to-end (real extension in Chromium)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Run end-to-end tests (also asserts zero outside network requests)
+        run: npm run test:e2e
