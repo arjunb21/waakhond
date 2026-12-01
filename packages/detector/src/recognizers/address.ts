@@ -38,7 +38,7 @@ const LEADING_STOPWORDS = new Set([
 ]);
 
 /** House number with optional range and addition: 12, 12a, 12-B, 12-14, 263 hs, 7 bis. */
-const HOUSE_NUMBER = String.raw`\d{1,5}(?:\s?[-/]\s?\d{1,4})?(?:[ -]?[A-Za-z](?![\wÀ-ÿ]))?(?:\s(?:hs|bis)\b)?(?!\d)`;
+const HOUSE_NUMBER = String.raw`\d{1,5}(?:[ \t]?[-/][ \t]?\d{1,4})?(?:[ -]?[A-Za-z](?![\wÀ-ÿ]))?(?:[ \t](?:hs|bis)\b)?(?!\d)`;
 
 const WORD = String.raw`[A-Za-zÀ-ÿ'][A-Za-zÀ-ÿ'-]*`;
 const SUFFIXED_STREET = new RegExp(
@@ -48,6 +48,20 @@ const SUFFIXED_STREET = new RegExp(
 const LEADING_STREET = new RegExp(
   String.raw`(?<![\wÀ-ÿ'-])(?:${LEADING_STREET_WORDS.join("|")})(?:\s(?:${[...PARTICLES].join("|")}))+(?:\s[A-Z][\wÀ-ÿ'-]*){1,2}\s(${HOUSE_NUMBER})`,
   "g",
+);
+
+/**
+ * Streets without a suffix (Damrak, Rokin, Lange Voorhout) are recognised from
+ * their surroundings: right before a postcode, or after an address label.
+ */
+const STREET_WORDS = String.raw`\p{Lu}[\p{L}'-]*(?:[ \t](?:\p{Lu}[\p{L}'-]*|${[...PARTICLES].join("|")})){0,3}`;
+const BEFORE_POSTCODE = new RegExp(
+  String.raw`(?<![\p{L}\d])(${STREET_WORDS})[ \t](${HOUSE_NUMBER})(?=[ \t]*,?[ \t]*\n?[ \t]*[1-9]\d{3} ?[A-Z]{2}(?![\p{L}]))`,
+  "gu",
+);
+const AFTER_LABEL = new RegExp(
+  String.raw`(?:[Aa]dres|[Ss]traat|[Bb]ezoekadres|[Pp]ostadres|[Aa]fleveradres|[Ff]actuuradres|[Ww]oonadres)[ \t]*:[ \t]*(${STREET_WORDS}[ \t]${HOUSE_NUMBER})`,
+  "gu",
 );
 
 /** A number followed by one of these is a quantity, not a house number. */
@@ -84,6 +98,19 @@ export function findAddresses(text: string): Detection[] {
     if (NOT_STREETS.has(word.toLowerCase())) continue;
     if (UNIT_AFTER.test(text.slice(end))) continue;
     out.push(makeDetection("ADRES", text, extendBackwards(text, m.index), end));
+  }
+
+  for (const m of text.matchAll(BEFORE_POSTCODE)) {
+    const first = (m[1] ?? "").split(/[ \t]/)[0] ?? "";
+    if (LEADING_STOPWORDS.has(first)) continue;
+    out.push(makeDetection("ADRES", text, m.index, m.index + m[0].length));
+  }
+
+  for (const m of text.matchAll(AFTER_LABEL)) {
+    const g = m[1] ?? "";
+    const start = m.index + m[0].length - g.length;
+    if (UNIT_AFTER.test(text.slice(start + g.length))) continue;
+    out.push(makeDetection("ADRES", text, start, start + g.length));
   }
 
   for (const m of text.matchAll(LEADING_STREET)) {

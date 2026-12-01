@@ -12,7 +12,9 @@ const NEVER_ISSUED = new Set(["SA", "SD", "SS"]);
 
 /** Units and abbreviations that commonly follow a 4-digit number. */
 const UNITS = new Set([
-  "KB", "MB", "GB", "TB", "KG", "MG", "KM", "CM", "MM", "ML", "CL", "KW", "MW", "GW", "PK", "HZ", "AM", "PM", "BC", "AD",
+  // Real postcodes can use any pair except SA/SD/SS, so this list stays short:
+  // only units that are commonly written in capitals after a 4-digit number.
+  "MB", "GB", "TB", "KG", "MG", "KM", "CM", "MM", "ML", "KW", "MW", "PK",
 ]);
 
 export function findPostcode(text: string): Detection[] {

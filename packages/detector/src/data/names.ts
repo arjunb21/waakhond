@@ -149,5 +149,9 @@ export const NOT_NAMES: ReadonlySet<string> = new Set(
   Hey Hee Hi Hello Dag Doei Goedemorgen Goedemiddag Goedenavond Welkom Gefeliciteerd Proost Succes Veel Alvast
   Ziekte Klacht Klachten Medicatie Diagnose Behandeling Verzekering Werkgever Werknemer Huurder Verhuurder Koper
   Verkoper Aanvrager Cliënt Client Patiënt Patient Leerling Ouder Ouders Kind Kinderen Familie Gezin Broer Zus
+  Volgens Namens Zonder Samen Daarna Toen Echter Helaas Gelukkig Natuurlijk Misschien Eerst Verder Volgende Vorige
+  Lieve Liefste Geachte Vanmorgen Vannacht Overmorgen Eergisteren Inmiddels Binnenkort Zojuist Net Even Zeker Mevr
+  Volgens Voorbeeld Deadline Planning Project Status Update Vraag Antwoord Taak Actie Besluit Conclusie Advies
+  Eerste Tweede Laatste Graag Hartelijke Hartelijk
 `),
 );

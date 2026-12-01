@@ -52,15 +52,17 @@ const firstLetterEitherCase = (alternatives: readonly string[]) =>
     .join("|");
 
 /** A surname: optional particles, a capitalised word, optional double-barrel part. */
-const SURNAME = String.raw`(?:${PART}\s){0,3}${CAP}(?:-(?:${PART}\s){0,2}${CAP})*`;
-const INITIALS = String.raw`(?:\p{Lu}\.\s?){1,4}`;
+/** Names never cross a line break, so the gaps inside them are spaces or tabs only. */
+const GAP = String.raw`[ \t]`;
+const SURNAME = String.raw`(?:${PART}${GAP}){0,3}${CAP}(?:-(?:${PART}${GAP}){0,2}${CAP})*`;
+const INITIALS = String.raw`(?:\p{Lu}\.${GAP}?){1,4}`;
 /** A name phrase: initials + surname, or one or more given names and an optional surname. */
-const NAME_PHRASE = String.raw`(?:${INITIALS}${SURNAME}|${CAP_WORD}(?:\s${SURNAME}){0,3})`;
+const NAME_PHRASE = String.raw`(?:${INITIALS}${SURNAME}|${CAP_WORD}(?:${GAP}${SURNAME}){0,3})`;
 
 const NOT_LETTER_BEFORE = String.raw`(?<![\p{L}\p{M}\d.@])`;
 
 const TITLE_RE = new RegExp(
-  `${NOT_LETTER_BEFORE}(?:${firstLetterEitherCase(TITLE_WORDS)})\\s(${NAME_PHRASE})`,
+  `${NOT_LETTER_BEFORE}(?:${firstLetterEitherCase(TITLE_WORDS)})${GAP}(${NAME_PHRASE})`,
   "gu",
 );
 const GREETING_RE = new RegExp(
@@ -75,11 +77,12 @@ const INITIALS_RE = new RegExp(`${NOT_LETTER_BEFORE}(${INITIALS}${SURNAME})`, "g
 const MENTION_RE = /(?<![\p{L}\d])@(\p{L}[\p{L}\p{M}'’]*)/gu;
 // Zero-width lookahead so every capitalised word gets its own try: in
 // "Mail Sanne" the phrase starting at "Mail" must not swallow "Sanne".
-const CAP_PHRASE_RE = new RegExp(`${NOT_LETTER_BEFORE}(?=(${CAP_WORD}(?:\\s${SURNAME}){0,3}))`, "gu");
+const CAP_PHRASE_RE = new RegExp(`${NOT_LETTER_BEFORE}(?=(${CAP_WORD}(?:${GAP}${SURNAME}){0,3}))`, "gu");
 const SURNAME_RE = new RegExp(`${NOT_LETTER_BEFORE}(?=(${SURNAME})(?![\\p{L}\\p{M}]))`, "gu");
 
+/** A word with something in front of a street suffix: "Kerkdijk" is a street, "Dijk" (as in van Dijk) is not. */
 const STREET_ENDING =
-  /(straat|laan|weg|plein|gracht|kade|singel|dijk|steeg|pad|park|dreef|plantsoen|markt|burgwal|haven|boulevard|allee)$/i;
+  /^\p{L}{2,}(straat|laan|weg|plein|gracht|kade|singel|dijk|steeg|pad|park|dreef|plantsoen|markt|burgwal|haven|boulevard|allee)$/iu;
 
 const PARTICLE_SET = new Set(particleForms);
 const ARTICLES = new Set(["de", "het", "een", "die", "deze", "onze", "mijn", "jouw", "zijn", "haar", "hun", "uw", "naar"]);
@@ -103,11 +106,11 @@ function atSentenceStart(text: string, i: number): boolean {
 
 /** The word right before position `i`, if any. */
 function previousWord(text: string, i: number): string | undefined {
-  return /([\p{L}\p{M}.'’&]+)\s+$/u.exec(text.slice(Math.max(0, i - 40), i))?.[1];
+  return /([\p{L}\p{M}.'’&]+)[ \t]+$/u.exec(text.slice(Math.max(0, i - 40), i))?.[1];
 }
 
 function nextWord(text: string, i: number): string | undefined {
-  return /^\s+([\p{L}\p{M}.&]+)/u.exec(text.slice(i, i + 40))?.[1];
+  return /^[ \t]+([\p{L}\p{M}.&]+)/u.exec(text.slice(i, i + 40))?.[1];
 }
 
 /**
@@ -122,7 +125,10 @@ function trimPhrase(text: string, start: number, end: number): Span | undefined 
   for (const [i, t] of tokens.entries()) {
     const word = t[0];
     if (!PARTICLE_SET.has(word) && (NOT_NAMES.has(word) || COMPANY_SUFFIXES.has(word))) break;
-    if (STREET_ENDING.test(word) && i > 0) return undefined;
+    if (STREET_ENDING.test(word)) {
+      if (i === 0) return undefined;
+      break;
+    }
     keep = i + 1;
   }
   while (keep > 0 && PARTICLE_SET.has(tokens[keep - 1]?.[0] ?? "")) keep--;
@@ -134,7 +140,12 @@ function trimPhrase(text: string, start: number, end: number): Span | undefined 
 
 /** Company names: "Bakkerij Jansen", "Jansen Bouw B.V.". */
 function isCompany(text: string, span: Span): boolean {
-  const before = previousWord(text, span.start);
+  let at = span.start;
+  let before = previousWord(text, at);
+  while (before !== undefined && PARTICLE_SET.has(before)) {
+    at = text.lastIndexOf(before, at - 1);
+    before = previousWord(text, at);
+  }
   const after = nextWord(text, span.end);
   return (
     (before !== undefined && COMPANY_WORDS.has(before)) || (after !== undefined && COMPANY_SUFFIXES.has(after))
@@ -212,12 +223,12 @@ export function findPersons(text: string): Detection[] {
   for (const m of text.matchAll(SURNAME_RE)) {
     const phrase = m[1] ?? "";
     const core = coreOf(phrase);
-    const known = SURNAMES.has(phrase) || SURNAMES.has(core);
+    const lowerFirst = phrase.charAt(0).toLowerCase() + phrase.slice(1);
+    const known = SURNAMES.has(phrase) || SURNAMES.has(lowerFirst) || SURNAMES.has(core);
     if (!known) continue;
     const hasParticle = phrase !== core;
     // Listed *with* its particle, like "de Boer": the capital B already marks a name.
-    const fullListed =
-      hasParticle && (SURNAMES.has(phrase) || SURNAMES.has(phrase.charAt(0).toLowerCase() + phrase.slice(1)));
+    const fullListed = hasParticle && (SURNAMES.has(phrase) || SURNAMES.has(lowerFirst));
     if (hasParticle && !fullListed) continue;
     if (AMBIGUOUS_SURNAMES.has(core) && !fullListed) {
       // "Bakker" alone needs a clue: mid-sentence capital, not after an article.
@@ -232,6 +243,7 @@ export function findPersons(text: string): Detection[] {
 
   // 6. Name memory: words of names already found are names elsewhere in the text too.
   const remembered = new Set<string>();
+  const rememberedPhrases = merged.map((s) => text.slice(s.start, s.end).toLowerCase());
   for (const s of merged) {
     for (const w of text.slice(s.start, s.end).split(/[\s.]+/)) {
       if (w.length > 1 && /^\p{Lu}/u.test(w) && !PARTICLE_SET.has(w) && !NOT_NAMES.has(w)) remembered.add(w);
@@ -244,12 +256,46 @@ export function findPersons(text: string): Detection[] {
       const before = m.index > 0 ? (text[m.index - 1] ?? "") : "";
       const after = text[m.index + m[0].length] ?? "";
       if (/[\p{L}\p{M}]/u.test(before) || /[\p{L}\p{M}]/u.test(after)) continue;
-      const span = { start: m.index, end: m.index + m[0].length };
+      const end = m.index + m[0].length;
+      // Take particles along only if the earlier mention had them too ("de Boer" ... "De Boer").
+      const withParticles = extendOverParticles(text, m.index);
+      const phrase = text.slice(withParticles, end).toLowerCase();
+      const start = rememberedPhrases.some((p) => p.includes(phrase)) ? withParticles : m.index;
+      const span = { start, end };
       if (!isCompany(text, span)) spans.push(span);
     }
   }
 
-  return mergeSpans(spans).map((s) => makeDetection("PERSOON", text, s.start, s.end));
+  return mergeSpans(mergeSpans(spans).map((s) => extendOverGivenNames(text, s))).map((s) =>
+    makeDetection("PERSOON", text, s.start, s.end),
+  );
+}
+
+/** "... De Boer": include particles written right before a remembered surname. */
+function extendOverParticles(text: string, start: number): number {
+  let begin = start;
+  for (;;) {
+    const m = /([\p{L}']+)[ \t]$/u.exec(text.slice(Math.max(0, begin - 12), begin));
+    if (!m?.[1] || !PARTICLE_SET.has(m[1])) return begin;
+    begin -= m[0].length;
+  }
+}
+
+/**
+ * "Douwe Jansen": a capitalised word written right before a found name, on the
+ * same line, is almost always an unlisted given name. Up to two such words are
+ * added, unless they are known non-names ("Volgens Jansen") or company words.
+ */
+function extendOverGivenNames(text: string, span: Span): Span {
+  let start = span.start;
+  for (let i = 0; i < 2; i++) {
+    const m = new RegExp(`(?<![\\p{L}\\p{M}.'’-])(${CAP})[ \\t]$`, "u").exec(text.slice(Math.max(0, start - 30), start));
+    const word = m?.[1];
+    if (!m || word === undefined) break;
+    if (NOT_NAMES.has(word) || COMPANY_WORDS.has(word) || STREET_ENDING.test(word) || PARTICLE_SET.has(word)) break;
+    start -= m[0].length;
+  }
+  return { start, end: span.end };
 }
 
 /** Union overlapping spans, so "Pieter de Vries" and "de Vries" become one name. */
