@@ -235,6 +235,31 @@ describe("SendGuard", () => {
       expect(ctx.sent).toEqual([]); // the main composer was not touched
     });
 
+    it("checks the editor next to the clicked button, even when the adapter's send selector matched it", async () => {
+      ctx = setup((r) => ({ action: "replace", detections: r.detections }));
+      const { edit, save } = addEditBox();
+      // Make the edit form's button look exactly like the adapter's send button.
+      const adapterButton = save;
+      const guard = new SendGuard({
+        doc: document,
+        win: window,
+        adapter: { id: "chatgpt", name: "t", hostnames: [], findComposer: () => ctx.composer, findSendButton: () => adapterButton },
+        pseudonymizer: new Pseudonymizer(),
+        ui: { review: (r) => Promise.resolve({ action: "replace", detections: r.detections }), notify: () => undefined },
+        getSettings: () => DEFAULT_SETTINGS,
+      });
+      ctx.guard.detach();
+      guard.attach();
+      const saved: string[] = [];
+      save.addEventListener("click", () => saved.push(edit.value));
+      ctx.composer.value = ""; // the main composer is empty
+      edit.value = "Mijn BSN is 111222333";
+      save.click();
+      await flush();
+      expect(saved).toEqual(["Mijn BSN is [BSN_1]"]);
+      guard.detach();
+    });
+
     it("leaves unrelated buttons alone", async () => {
       ctx = setup((r) => ({ action: "replace", detections: r.detections }));
       const { edit, save } = addEditBox();

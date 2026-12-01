@@ -86,8 +86,17 @@ export class SendGuard {
     if (!(event.target instanceof Element)) return;
     const button = this.#deps.adapter.findSendButton(this.#deps.doc);
     if (button?.contains(event.target)) {
+      // Use the main composer only if this button belongs to it; a look-alike button
+      // in another form (e.g. "Send message" when editing an earlier message) must
+      // check its own editor, or that text would go out unchecked.
       const composer = this.#deps.adapter.findComposer(this.#deps.doc);
-      if (composer) this.#intercept(event, composer);
+      const scope = button.closest("form, fieldset");
+      if (composer && (!scope || scope.contains(composer))) {
+        this.#intercept(event, composer);
+        return;
+      }
+      const editor = editorNear(button);
+      if (editor) this.#intercept(event, editor, button);
       return;
     }
     // Any other submit-like button that belongs to an editor ("Verzenden", "Opslaan", type=submit).
