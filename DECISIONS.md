@@ -160,6 +160,17 @@ Honest caveats, also in `eval/RESULTS.md`: validation errors were inspected and 
 
 **Why:** an author reviewing their own work mostly confirms their own assumptions. The final code review found three real bugs this way (a missed phone format, placeholder reuse after reload, a restorer edge case) that 205 passing tests had not caught.
 
+## D21. English and Dutch, including the placeholders
+
+**Decided:** the whole interface (review panel, notices, restore tooltips, popup) is available in English and Dutch. The language setting is "auto" (Dutch for a Dutch browser, English otherwise) or a fixed choice via the EN | NL switch in the popup. The placeholders follow the language too: `[PERSON_1]`, `[PHONE_1]`, `[ADDRESS_1]`, `[DATE_OF_BIRTH_1]` in English, `[PERSOON_1]` and so on in Dutch.
+
+**Alternatives:** Chrome's built-in `chrome.i18n`; translating only the interface and keeping Dutch placeholders.
+
+**Why:**
+- `chrome.i18n` always follows Chrome's own language and the user cannot switch it, so it is used only for the extension's name and description (`_locales/`). The interface uses its own small dictionary (`packages/extension/src/shared/i18n.ts`), and a test checks that both languages have exactly the same keys.
+- The AI reads the placeholders. In an English conversation `[PERSON_1]` is clearer than `[PERSOON_1]`.
+- The detector stays Dutch by default (`PLACEHOLDER_LABELS.nl`), so Poortwachter and other users are unaffected. Switching language mid-conversation keeps existing placeholders, and restoring recognises labels in both languages.
+
 ## D20. The repository stayed private until the final reviews were done
 
 **Decided:** created as a private GitHub repository for CI, made public only after the final security and code reviews.

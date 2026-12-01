@@ -1,5 +1,6 @@
 import { PII_TYPES } from "@waakhond/detector";
 import type { PiiType } from "@waakhond/detector";
+import type { LanguageSetting } from "./i18n.ts";
 
 /**
  * User settings. These are the ONLY thing Waakhond stores on disk
@@ -12,6 +13,8 @@ export interface Settings {
   preview: boolean;
   /** Per-type switches. */
   types: Record<PiiType, boolean>;
+  /** UI and placeholder language; "auto" follows the browser. */
+  language: LanguageSetting;
 }
 
 export const SETTINGS_KEY = "waakhond:settings";
@@ -19,6 +22,7 @@ export const SETTINGS_KEY = "waakhond:settings";
 export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
   enabled: true,
   preview: true,
+  language: "auto",
   types: Object.fromEntries(PII_TYPES.map((t) => [t, true])) as Record<PiiType, boolean>,
 });
 
@@ -37,6 +41,7 @@ export function parseSettings(raw: unknown): Settings {
   return {
     enabled: typeof r.enabled === "boolean" ? r.enabled : DEFAULT_SETTINGS.enabled,
     preview: typeof r.preview === "boolean" ? r.preview : DEFAULT_SETTINGS.preview,
+    language: r.language === "en" || r.language === "nl" || r.language === "auto" ? r.language : DEFAULT_SETTINGS.language,
     types,
   };
 }

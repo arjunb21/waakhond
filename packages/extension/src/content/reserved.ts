@@ -9,10 +9,11 @@
  * drawn in closed shadow roots), so only foreign ones are found here.
  */
 export function placeholderOnPage(doc: Document, placeholder: string): boolean {
-  const bare = placeholder.replace(/^\[|\]$/g, "");
-  const [type, n] = bare.split("_");
-  if (!type || !n) return false;
-  const pattern = new RegExp(String.raw`\b${type}\\?_${n}\b`);
+  const m = /^\[?([A-Z][A-Z_]*)_(\d+)\]?$/.exec(placeholder);
+  if (!m) return false;
+  const [, label = "", n = ""] = m;
+  // Labels may contain underscores (DATE_OF_BIRTH); markdown may escape each one.
+  const pattern = new RegExp(String.raw`\b${label.replace(/_/g, String.raw`\\?_`)}\\?_${n}\b`);
   const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const text = node as Text;

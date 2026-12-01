@@ -42,6 +42,7 @@ if (dev) {
 }
 writeFileSync(join(out, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 cpSync(join(here, "src/popup/popup.html"), join(out, "popup.html"));
+cpSync(join(here, "static/_locales"), join(out, "_locales"), { recursive: true });
 cpSync(join(here, "src/popup/popup.css"), join(out, "popup.css"));
 mkdirSync(join(out, "fonts"), { recursive: true });
 cpSync(join(here, "static/fonts/hanken-grotesk-latin.woff2"), join(out, "fonts/hanken-grotesk-latin.woff2"));

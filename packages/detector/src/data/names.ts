@@ -115,6 +115,8 @@ export const HONORIFICS: readonly string[] = [
   "meneer", "mevrouw", "mevr\\.?", "mw\\.?", "mvr\\.?", "dhr\\.?", "de heer", "heer", "mr\\.?", "dr\\.?", "drs\\.?",
   "ir\\.?", "ing\\.?", "prof\\.?", "fam\\.?", "familie", "juffrouw", "juf", "meester", "zuster", "dokter",
   "t\\.?a\\.?v\\.?", "ter attentie van",
+  // English forms, for English prompts about Dutch people
+  "mrs\\.?", "ms\\.?", "miss", "sir", "madam",
 ];
 
 /**
@@ -225,5 +227,6 @@ export const NOT_NAMES: ReadonlySet<string> = new Set(
   Lieve Liefste Geachte Vanmorgen Vannacht Overmorgen Eergisteren Inmiddels Binnenkort Zojuist Net Even Zeker Mevr
   Volgens Voorbeeld Deadline Planning Project Status Update Vraag Antwoord Taak Actie Besluit Conclusie Advies
   Eerste Tweede Laatste Graag Hartelijke Hartelijk
+  Mr Mrs Ms Miss Sir Madam Dear Dr Drs Prof Ir Ing Dhr Mw Mevr Mvr Fam Hi Hello Thanks Regards Please Write
 `),
 );

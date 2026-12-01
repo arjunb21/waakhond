@@ -1,6 +1,8 @@
-import { Pseudonymizer } from "@waakhond/detector";
+import { PLACEHOLDER_LABELS, Pseudonymizer } from "@waakhond/detector";
 import { adapterFor, ADAPTERS } from "../adapters/index.ts";
 import type { SiteAdapter } from "../adapters/index.ts";
+import { resolveLanguage, STRINGS } from "../shared/i18n.ts";
+import type { Language } from "../shared/i18n.ts";
 import { isPopupMessage } from "../shared/messages.ts";
 import type { StatusResponse } from "../shared/messages.ts";
 import { DEFAULT_SETTINGS, parseSettings, SETTINGS_KEY } from "../shared/settings.ts";
@@ -31,24 +33,42 @@ function resolveAdapter(): SiteAdapter | undefined {
 
 function start(adapter: SiteAdapter): void {
   let settings: Settings = DEFAULT_SETTINGS;
+  let language: Language = resolveLanguage(settings.language, navigator.language);
+
+  // Never reuse a placeholder number that an earlier session left visible on the page.
+  const pseudonymizer = new Pseudonymizer({
+    isReserved: (p) => placeholderOnPage(document, p),
+    labels: PLACEHOLDER_LABELS[language],
+  });
+  const apply = (next: Settings) => {
+    settings = next;
+    language = resolveLanguage(settings.language, navigator.language);
+    // New placeholders use the new language; ones already issued keep theirs.
+    pseudonymizer.setLabels(PLACEHOLDER_LABELS[language]);
+  };
   chrome.storage.local
     .get(SETTINGS_KEY)
-    .then((stored) => {
-      settings = parseSettings(stored[SETTINGS_KEY]);
-    })
+    .then((stored) => apply(parseSettings(stored[SETTINGS_KEY])))
     .catch(() => {
       // Keep the safe defaults (everything on).
     });
   chrome.storage.onChanged.addListener((changes, area) => {
     const change = changes[SETTINGS_KEY];
-    if (area === "local" && change) settings = parseSettings(change.newValue);
+    if (area === "local" && change) apply(parseSettings(change.newValue));
   });
 
-  // Never reuse a placeholder number that an earlier session left visible on the page.
-  const pseudonymizer = new Pseudonymizer({ isReserved: (p) => placeholderOnPage(document, p) });
-  const panel = new ReviewPanel(document, () => adapter.findComposer(document));
-  const guard = new SendGuard({ doc: document, win: window, adapter, pseudonymizer, ui: panel, getSettings: () => settings });
-  const restorer = new ReplyRestorer(document.body, pseudonymizer);
+  const strings = () => STRINGS[language];
+  const panel = new ReviewPanel(document, () => adapter.findComposer(document), strings);
+  const guard = new SendGuard({
+    doc: document,
+    win: window,
+    adapter,
+    pseudonymizer,
+    ui: panel,
+    getSettings: () => settings,
+    getStrings: strings,
+  });
+  const restorer = new ReplyRestorer(document.body, pseudonymizer, strings);
   guard.attach();
   restorer.start();
 

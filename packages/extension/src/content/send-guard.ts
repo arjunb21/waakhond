@@ -1,6 +1,8 @@
 import type { Detection, Pseudonymizer, PseudonymizeResult } from "@waakhond/detector";
 import type { SiteAdapter } from "../adapters/types.ts";
 import type { Settings } from "../shared/settings.ts";
+import { STRINGS } from "../shared/i18n.ts";
+import type { Strings } from "../shared/i18n.ts";
 import { normalise, readComposerText, writeComposerText } from "./editor.ts";
 
 export interface ReviewRequest {
@@ -28,6 +30,8 @@ export interface SendGuardDeps {
   pseudonymizer: Pseudonymizer;
   ui: ReviewUi;
   getSettings(): Settings;
+  /** Text in the user's language; Dutch if not given. */
+  getStrings?: () => Strings;
 }
 
 /**
@@ -47,6 +51,10 @@ export class SendGuard {
 
   constructor(deps: SendGuardDeps) {
     this.#deps = deps;
+  }
+
+  #t(): Strings {
+    return this.#deps.getStrings?.() ?? STRINGS.nl;
   }
 
   /** Replacements made since the page loaded. */
@@ -138,7 +146,7 @@ export class SendGuard {
       } catch {
         // We could not account for every character in an editor: never send blind.
         stop();
-        this.#deps.ui.notify("Waakhond kon je bericht niet volledig lezen en heeft het niet verstuurd.");
+        this.#deps.ui.notify(this.#t().noticeUnreadable);
         return;
       }
       if (text.trim() === "") continue;
@@ -149,9 +157,7 @@ export class SendGuard {
 
     stop();
     if (dirty.length > 1) {
-      this.#deps.ui.notify(
-        "Waakhond ziet persoonsgegevens in meer dan één invoerveld en heeft niets verstuurd. Verstuur ze één voor één.",
-      );
+      this.#deps.ui.notify(this.#t().noticeMultiple);
       return;
     }
     const [{ editor, text, detections }] = dirty as [(typeof dirty)[number]];
@@ -187,7 +193,7 @@ export class SendGuard {
 
     // The user may have edited the message while the panel was open.
     if (safeRead(composer) !== text) {
-      this.#deps.ui.notify("Je bericht is gewijzigd tijdens de controle. Druk opnieuw op verzenden.");
+      this.#deps.ui.notify(this.#t().noticeEdited);
       return;
     }
 
@@ -198,9 +204,7 @@ export class SendGuard {
     const written = safeRead(composer);
     if (written === undefined || normalise(written) !== normalise(result.text)) {
       // Leave the user's text alone: any new send attempt is checked again from scratch.
-      this.#deps.ui.notify(
-        "Waakhond kon je bericht niet veilig aanpassen en heeft het niet verstuurd. Controleer je bericht en probeer het opnieuw.",
-      );
+      this.#deps.ui.notify(this.#t().noticeUnverified);
       return;
     }
     this.#replaced += result.replacements.length;

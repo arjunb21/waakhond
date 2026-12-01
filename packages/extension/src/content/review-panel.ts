@@ -1,5 +1,6 @@
 import type { Detection } from "@waakhond/detector";
-import { TYPE_LABELS } from "../shared/labels.ts";
+import { STRINGS } from "../shared/i18n.ts";
+import type { Strings } from "../shared/i18n.ts";
 import { loadUiFont } from "./font.ts";
 import { PANEL_CSS } from "./panel-styles.ts";
 import { hostTheme } from "./theme.ts";
@@ -16,17 +17,20 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 export class ReviewPanel implements ReviewUi {
   readonly #doc: Document;
   readonly #anchor: () => HTMLElement | null;
+  readonly #strings: () => Strings;
 
-  /** `anchor` returns the composer, so the panel can sit right above it. */
-  constructor(doc: Document, anchor: () => HTMLElement | null = () => null) {
+  /** `anchor` returns the composer, so the panel can sit right next to it; `strings` gives the current language. */
+  constructor(doc: Document, anchor: () => HTMLElement | null = () => null, strings: () => Strings = () => STRINGS.nl) {
     this.#doc = doc;
     this.#anchor = anchor;
+    this.#strings = strings;
   }
 
   review(request: ReviewRequest): Promise<ReviewDecision> {
     return new Promise((resolve) => {
       const doc = this.#doc;
-      const { host, root } = mountHost(doc);
+      const t = this.#strings();
+      const { host, root } = mountHost(doc, t);
       const theme = hostTheme(doc);
       const selected = request.detections.map(() => true);
 
@@ -34,14 +38,14 @@ export class ReviewPanel implements ReviewUi {
 
       // Band
       const band = el(doc, "header", { class: "band" });
-      const title = el(doc, "h2", { id: "wh-title" }, "Waakhond controleert je bericht");
+      const title = el(doc, "h2", { id: "wh-title" }, t.panelTitle);
       const count = el(doc, "span", { class: "count", id: "wh-count", "aria-live": "polite" });
       band.append(title, count);
 
       // Fields
       const body = el(doc, "div", { class: "body" });
       const table = el(doc, "table");
-      table.append(el(doc, "caption", {}, "Gevonden persoonsgegevens en hun vervanging"));
+      table.append(el(doc, "caption", {}, t.fieldsCaption));
       const tbody = el(doc, "tbody");
       const tags: HTMLElement[] = [];
       const rows: HTMLElement[] = [];
@@ -58,7 +62,7 @@ export class ReviewPanel implements ReviewUi {
         const pick = el(doc, "td", { class: "pick" });
         pick.append(box);
         const kind = el(doc, "th", { class: "kind", scope: "row" });
-        kind.append(el(doc, "label", { for: id }, TYPE_LABELS[d.type].short));
+        kind.append(el(doc, "label", { for: id }, t.types[d.type].short));
         const original = el(doc, "td", { class: "original" });
         original.append(...breakable(doc, d.text));
         const arrow = el(doc, "td", { class: "arrow", "aria-hidden": "true" });
@@ -76,16 +80,16 @@ export class ReviewPanel implements ReviewUi {
       // Preview
       const preview = el(doc, "section", { class: "preview", "aria-labelledby": "wh-preview" });
       const message = el(doc, "p", { class: "message" });
-      preview.append(el(doc, "h3", { id: "wh-preview" }, "Zo gaat je bericht weg"), message);
+      preview.append(el(doc, "h3", { id: "wh-preview" }, t.previewHeading), message);
       body.append(table, preview);
 
       // Actions
       const actions = el(doc, "footer", { class: "actions" });
-      const back = el(doc, "button", { type: "button", "data-action": "cancel" }, "Terug");
-      const original = el(doc, "button", { type: "button", class: "secondary", "data-action": "original" }, "Origineel versturen");
-      original.title = "Verstuur dit ene bericht zonder vervanging";
+      const back = el(doc, "button", { type: "button", "data-action": "cancel" }, t.back);
+      const original = el(doc, "button", { type: "button", class: "secondary", "data-action": "original" }, t.sendOriginal);
+      original.title = t.sendOriginalTitle;
       const primary = el(doc, "button", { type: "button", class: "primary", "data-action": "replace", "aria-keyshortcuts": "Enter" });
-      const primaryLabel = el(doc, "span", {}, "Vervangen en versturen");
+      const primaryLabel = el(doc, "span", {}, t.replaceAndSend);
       primary.append(primaryLabel);
       back.setAttribute("aria-keyshortcuts", "Escape");
       actions.append(back, original, primary);
@@ -107,9 +111,10 @@ export class ReviewPanel implements ReviewUi {
         renderMessage(doc, message, result.text);
         const n = chosen().length;
         const total = request.detections.length;
-        const label = n === total ? ` ${total === 1 ? "veld" : "velden"} vervangen` : ` van ${total} velden vervangen`;
-        count.replaceChildren(el(doc, "b", {}, String(n)), doc.createTextNode(label));
-        primaryLabel.textContent = n === 0 ? "Versturen zonder vervanging" : "Vervangen en versturen";
+        // The count is shown as a boxed form number, followed by the rest of the sentence.
+        const sentence = n === total ? t.countAll(total) : t.countSome(n, total);
+        count.replaceChildren(el(doc, "b", {}, String(n)), doc.createTextNode(sentence.slice(String(n).length)));
+        primaryLabel.textContent = n === 0 ? t.sendWithoutReplacing : t.replaceAndSend;
       }
 
       const finish = (decision: ReviewDecision) => {
@@ -150,10 +155,11 @@ export class ReviewPanel implements ReviewUi {
 
   notify(message: string): void {
     const doc = this.#doc;
-    const { host, root } = mountHost(doc);
+    const t = this.#strings();
+    const { host, root } = mountHost(doc, t);
     const notice = el(doc, "div", { class: "notice", role: "alert", "data-theme": hostTheme(doc) });
     const band = el(doc, "div", { class: "band" });
-    const close = el(doc, "button", { type: "button", "aria-label": "Melding sluiten" });
+    const close = el(doc, "button", { type: "button", "aria-label": t.closeNotice });
     close.append(closeIcon(doc));
     close.addEventListener("click", () => host.remove());
     band.append(el(doc, "h2", {}, "Waakhond"), close);
@@ -166,10 +172,11 @@ export class ReviewPanel implements ReviewUi {
 
 // ---------- helpers ----------
 
-function mountHost(doc: Document): { host: HTMLElement; root: ShadowRoot } {
+function mountHost(doc: Document, t: Strings): { host: HTMLElement; root: ShadowRoot } {
   loadUiFont(doc);
   const host = doc.createElement("div");
   host.setAttribute(UI_HOST_ATTRIBUTE, "");
+  host.setAttribute("lang", t === STRINGS.en ? "en" : "nl");
   const root = host.attachShadow({ mode: "open" });
   const style = doc.createElement("style");
   style.textContent = PANEL_CSS;
@@ -191,7 +198,7 @@ const stripBrackets = (p: string) => p.replace(/^\[|\]$/g, "");
 function renderMessage(doc: Document, target: HTMLElement, text: string): void {
   const parts: Node[] = [];
   let cursor = 0;
-  for (const m of text.matchAll(/\[([A-Z]+_\d+)\]/g)) {
+  for (const m of text.matchAll(/\[([A-Z][A-Z_]*_\d+)\]/g)) {
     parts.push(doc.createTextNode(text.slice(cursor, m.index)));
     parts.push(el(doc, "span", { class: "field" }, m[1] ?? ""));
     cursor = m.index + m[0].length;

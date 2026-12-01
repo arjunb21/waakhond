@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { Pseudonymizer } from "@waakhond/detector";
+import { PLACEHOLDER_LABELS, Pseudonymizer } from "@waakhond/detector";
+import { STRINGS } from "../src/shared/i18n.ts";
 import { afterEach, describe, expect, it } from "vitest";
 import { ReviewPanel } from "../src/content/review-panel.ts";
 import type { ReviewDecision } from "../src/content/send-guard.ts";
@@ -108,6 +109,20 @@ describe("ReviewPanel", () => {
       expect(panel.style.bottom).toBe("162px");
       expect(panel.style.maxHeight).toBe("560px");
     });
+  });
+
+  it("speaks English when asked", async () => {
+    const p = new Pseudonymizer({ labels: PLACEHOLDER_LABELS.en });
+    const text = "Hi Sanne, my BSN is 111222333";
+    const panel = new ReviewPanel(document, () => null, () => STRINGS.en);
+    const decision = panel.review({ text, detections: p.findAll(text), preview: (d) => p.preview(text, { detections: d }) });
+    const root = document.querySelector("[data-waakhond-ui]")!.shadowRoot!;
+    expect(root.querySelector("h2")?.textContent).toBe("Waakhond is checking your message");
+    expect(root.querySelector(".message")?.textContent).toBe("Hi PERSON_1, my BSN is BSN_1");
+    expect(root.textContent).toContain("Name");
+    expect(root.querySelector('[data-action="original"]')?.textContent).toBe("Send original");
+    root.querySelector<HTMLButtonElement>('[data-action="cancel"]')!.click();
+    await decision;
   });
 
   it("follows the host page's theme", () => {

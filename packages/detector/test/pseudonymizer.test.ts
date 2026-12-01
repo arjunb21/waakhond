@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Pseudonymizer } from "../src/index.ts";
+import { PLACEHOLDER_LABELS, Pseudonymizer } from "../src/index.ts";
 
 describe("Pseudonymizer.pseudonymize", () => {
   it("replaces each detection with a numbered placeholder of its type", () => {
@@ -99,5 +99,33 @@ describe("Pseudonymizer isReserved", () => {
     const p = new Pseudonymizer({ isReserved: (ph) => ph === "[PERSOON_1]" });
     p.pseudonymize("Hoi Sanne");
     expect(p.restore("[PERSOON_1] en [PERSOON_2]")).toBe("[PERSOON_1] en Sanne");
+  });
+});
+
+describe("Pseudonymizer labels (language of the placeholders)", () => {
+  it("uses Dutch labels by default", () => {
+    expect(new Pseudonymizer().pseudonymize("Bel Sanne op 0612345678").text).toBe("Bel [PERSOON_1] op [TELEFOON_1]");
+  });
+
+  it("can use English labels", () => {
+    const p = new Pseudonymizer({ labels: PLACEHOLDER_LABELS.en });
+    const out = p.pseudonymize("Sanne, geboren op 12-03-1987, bel 0612345678, Kerkstraat 12");
+    expect(out.text).toBe("[PERSON_1], geboren op [DATE_OF_BIRTH_1], bel [PHONE_1], [ADDRESS_1]");
+    expect(p.restore("Hi [PERSON_1], DATE\\_OF\\_BIRTH\\_1 and PHONE_1")).toBe("Hi Sanne, 12-03-1987 and 0612345678");
+  });
+
+  it("keeps existing placeholders when the language changes mid-conversation", () => {
+    const p = new Pseudonymizer();
+    p.pseudonymize("Hoi Sanne");
+    p.setLabels(PLACEHOLDER_LABELS.en);
+    expect(p.pseudonymize("Hoi Sanne en Daan").text).toBe("Hoi [PERSOON_1] en [PERSON_2]");
+    expect(p.restore("[PERSOON_1] and [PERSON_2]")).toBe("Sanne and Daan");
+  });
+
+  it("offers a pattern that finds every placeholder it can restore", () => {
+    const p = new Pseudonymizer({ labels: PLACEHOLDER_LABELS.en });
+    p.pseudonymize("Geboren op 12-03-1987");
+    const found = "x [DATE_OF_BIRTH_1] y PERSOON_3 z".match(p.placeholderPattern());
+    expect(found).toEqual(["[DATE_OF_BIRTH_1]", "PERSOON_3"]);
   });
 });

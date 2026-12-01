@@ -1,29 +1,29 @@
-import { PII_TYPES } from "@waakhond/detector";
-import { TYPE_LABELS } from "../shared/labels.ts";
+import { PII_TYPES, PLACEHOLDER_LABELS } from "@waakhond/detector";
+import type { PiiType } from "@waakhond/detector";
+import { resolveLanguage, STRINGS } from "../shared/i18n.ts";
+import type { Language, Strings } from "../shared/i18n.ts";
 import type { PopupMessage, StatusResponse } from "../shared/messages.ts";
 import { parseSettings, SETTINGS_KEY } from "../shared/settings.ts";
 import type { Settings } from "../shared/settings.ts";
 
-/** The toolbar popup: switches (stored) and this tab's status (asked from the content script). */
+/** The toolbar popup: switches and language (stored), and this tab's status (asked from the content script). */
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+let settings: Settings;
+let status: StatusResponse | undefined;
+let checked = false;
+
+const language = (): Language => resolveLanguage(settings.language, navigator.language);
+const t = (): Strings => STRINGS[language()];
 
 async function load(): Promise<Settings> {
   const stored = await chrome.storage.local.get(SETTINGS_KEY);
   return parseSettings(stored[SETTINGS_KEY]);
 }
 
-async function save(settings: Settings): Promise<void> {
+async function save(): Promise<void> {
   await chrome.storage.local.set({ [SETTINGS_KEY]: settings });
-}
-
-function renderState(settings: Settings): void {
-  document.body.classList.toggle("disabled", !settings.enabled);
-  // The status line only adds information when Waakhond is off; hiding it keeps the popup under 600px.
-  $("state").hidden = settings.enabled;
-  $("state").textContent = settings.enabled
-    ? "Persoonsgegevens worden vervangen voordat je bericht wordt verstuurd."
-    : "Waakhond staat uit. Berichten gaan ongewijzigd naar de AI.";
 }
 
 async function askTab(message: PopupMessage): Promise<StatusResponse | undefined> {
@@ -36,61 +36,100 @@ async function askTab(message: PopupMessage): Promise<StatusResponse | undefined
   }
 }
 
-function renderTab(status: StatusResponse | undefined): void {
-  const forget = $<HTMLButtonElement>("forget");
-  if (!status) {
-    $("tab-status").textContent = "Waakhond werkt op chatgpt.com en claude.ai. Open een van die sites in dit tabblad.";
-    forget.disabled = true;
-    return;
+/** Put every text in the current language. Called on load and whenever the language changes. */
+function render(): void {
+  const s = t();
+  document.documentElement.lang = language();
+  for (const el of document.querySelectorAll<HTMLElement>("[data-i18n]")) {
+    const key = el.dataset.i18n as keyof Strings["popup"];
+    const value = s.popup[key];
+    if (typeof value === "string") el.textContent = value;
   }
-  const values = status.remembered === 1 ? "1 waarde" : `${status.remembered} waarden`;
-  $("tab-status").textContent = `${status.site}: ${values} in het geheugen, ${status.replaced} keer vervangen.`;
-  forget.disabled = status.remembered === 0;
+  $("enabled-wrap").title = s.popup.masterTitle;
+
+  for (const input of document.querySelectorAll<HTMLInputElement>('input[name="lang"]')) {
+    input.checked = input.value === language();
+  }
+
+  document.body.classList.toggle("disabled", !settings.enabled);
+  const state = $("state");
+  state.hidden = settings.enabled;
+  state.textContent = s.popup.stateOff;
+
+  for (const row of document.querySelectorAll<HTMLLIElement>("#types li")) {
+    const type = row.dataset.type as PiiType;
+    const { label, example } = s.types[type];
+    (row.querySelector(".name") as HTMLElement).textContent = label;
+    (row.querySelector(".hint") as HTMLElement).textContent = example;
+    (row.querySelector("input") as HTMLInputElement).setAttribute("aria-label", s.popup.typeSwitch(label));
+    // The tag shows the placeholder word the AI will see, in the chosen language.
+    (row.querySelector(".tag") as HTMLElement).textContent = PLACEHOLDER_LABELS[language()][type];
+  }
+
+  const forget = $<HTMLButtonElement>("forget");
+  if (!checked) {
+    $("tab-status").textContent = s.popup.checking;
+  } else if (!status) {
+    $("tab-status").textContent = s.popup.unsupported;
+    forget.disabled = true;
+  } else {
+    $("tab-status").textContent = s.popup.tabStatus(status.site, status.remembered, status.replaced);
+    forget.disabled = status.remembered === 0;
+  }
 }
 
 async function main(): Promise<void> {
-  let settings = await load();
+  settings = await load();
 
   const enabled = $<HTMLInputElement>("enabled");
   const preview = $<HTMLInputElement>("preview");
   enabled.checked = settings.enabled;
   preview.checked = settings.preview;
-  renderState(settings);
 
   enabled.addEventListener("change", () => {
     settings = { ...settings, enabled: enabled.checked };
-    renderState(settings);
-    void save(settings);
+    render();
+    void save();
   });
   preview.addEventListener("change", () => {
     settings = { ...settings, preview: preview.checked };
-    void save(settings);
+    void save();
   });
+  for (const input of document.querySelectorAll<HTMLInputElement>('input[name="lang"]')) {
+    input.addEventListener("change", () => {
+      if (!input.checked) return;
+      settings = { ...settings, language: input.value as Language };
+      render();
+      void save();
+    });
+  }
 
   const template = $<HTMLTemplateElement>("type-row");
   const list = $("types");
   for (const type of PII_TYPES) {
     const row = template.content.firstElementChild?.cloneNode(true) as HTMLLIElement;
-    const { label, example } = TYPE_LABELS[type];
-    (row.querySelector(".name") as HTMLElement).textContent = label;
+    row.dataset.type = type;
     const hint = row.querySelector(".hint") as HTMLElement;
-    hint.textContent = example;
     hint.id = `hint-${type}`;
-    (row.querySelector(".tag") as HTMLElement).textContent = type;
     const input = row.querySelector("input") as HTMLInputElement;
     input.checked = settings.types[type];
-    input.setAttribute("aria-label", `${label} vervangen`);
     input.setAttribute("aria-describedby", hint.id);
     input.addEventListener("change", () => {
       settings = { ...settings, types: { ...settings.types, [type]: input.checked } };
-      void save(settings);
+      void save();
     });
     list.append(row);
   }
+  render();
 
-  renderTab(await askTab({ kind: "waakhond:status" }));
+  status = await askTab({ kind: "waakhond:status" });
+  checked = true;
+  render();
   $("forget").addEventListener("click", () => {
-    void askTab({ kind: "waakhond:forget" }).then(renderTab);
+    void askTab({ kind: "waakhond:forget" }).then((next) => {
+      status = next;
+      render();
+    });
   });
 }
 

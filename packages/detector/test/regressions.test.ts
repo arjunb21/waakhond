@@ -182,3 +182,13 @@ describe("security review: verbs must not block names that are spelled the same"
     expect(found("Afspraak met mevrouw Kan om tien uur.", "PERSOON")).toEqual(["Kan"]);
   });
 });
+
+describe("English prompts with Dutch personal data", () => {
+  it.each([
+    ["Write a letter to Mrs Visser about the refund.", ["Visser"]],
+    ["Please reply to Ms. de Boer today.", ["de Boer"]],
+    ["Dear Mr Bakker, thank you.", ["Bakker"]],
+  ])("%j", (text, expected) => {
+    expect(found(text, "PERSOON")).toEqual(expected);
+  });
+});

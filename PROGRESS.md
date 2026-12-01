@@ -59,6 +59,10 @@ Repo notes for whoever resumes:
   - Found and fixed: the panel was clipped at the top when the composer sits mid-screen (ChatGPT logged out); it now goes below the composer when there is more room there, and its height always fits.
 - Process slip: commit `06f6959` was pushed with failing tests (a grep on the test summary was used as the gate). Fixed in the next commit; gates now use exit codes.
 
+## After launch
+- [x] English and Dutch interface + language switch (EN | NL) and language-specific placeholders (DECISIONS.md D21)
+- [ ] Re-record the demo in English (needs the user to reload the extension in Chrome)
+
 ## Needs the user
 - [x] Live tests on chatgpt.com (logged out; the user is not logged in to ChatGPT in Chrome) and claude.ai (logged in), 2026-12-01
 - [ ] Demo GIF

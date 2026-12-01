@@ -9,6 +9,12 @@ describe("placeholderOnPage", () => {
     expect(placeholderOnPage(document, "[BSN_2]")).toBe(true);
   });
 
+  it("handles labels that contain underscores", () => {
+    document.body.innerHTML = "<p>Born on [DATE_OF_BIRTH_2]</p>";
+    expect(placeholderOnPage(document, "[DATE_OF_BIRTH_2]")).toBe(true);
+    expect(placeholderOnPage(document, "[DATE_OF_BIRTH_1]")).toBe(false);
+  });
+
   it("does not confuse PERSOON_1 with PERSOON_10", () => {
     document.body.innerHTML = "<p>[PERSOON_10]</p>";
     expect(placeholderOnPage(document, "[PERSOON_1]")).toBe(false);

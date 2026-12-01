@@ -1,0 +1,4 @@
+{
+  "extName": { "message": "Waakhond" },
+  "extDescription": { "message": "Vervangt Nederlandse persoonsgegevens door placeholders voordat ze ChatGPT of Claude bereiken. 100% lokaal." }
+}

@@ -1,6 +1,6 @@
 /**
  * Screenshots of the UI for design review and the README (docs/images/).
- *   npm run build:dev && node packages/extension/e2e/capture.mjs [outDir]
+ *   npm run build:dev && node packages/extension/e2e/capture.mjs [outDir] [en|nl]
  * All data shown is synthetic.
  */
 import { spawn } from "node:child_process";
@@ -13,6 +13,9 @@ import { chromium } from "@playwright/test";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const out = resolve(process.argv[2] ?? "docs/images");
+const lang = process.argv[3] === "nl" ? "nl" : "en";
+const { STRINGS } = await import("../src/shared/i18n.ts");
+const T = STRINGS[lang];
 mkdirSync(out, { recursive: true });
 const ext = realpathSync(join(here, "../dist-dev"));
 const hex = createHash("sha256").update(ext).digest("hex").slice(0, 32);
@@ -22,8 +25,11 @@ const server = spawn(process.execPath, [join(here, "server.mjs")], { stdio: "ign
 await new Promise((r) => setTimeout(r, 1500));
 
 const MESSAGE =
-  "Vat dit intakegesprek samen: mevrouw Sanne de Vries (geboren op 12-03-1987, BSN 111222333) " +
-  "woont op de Kerkstraat 12, 1234 AB Gouda. Bereikbaar op 06-12345678 of sanne.devries@example.nl.";
+  lang === "nl"
+    ? "Vat dit intakegesprek samen: mevrouw Sanne de Vries (geboren op 12-03-1987, BSN 111222333) " +
+      "woont op de Kerkstraat 12, 1234 AB Gouda. Bereikbaar op 06-12345678 of sanne.devries@example.nl."
+    : "Summarise this intake: Mrs Sanne de Vries (born on 12-03-1987, BSN 111222333) " +
+      "lives at Kerkstraat 12, 1234 AB Gouda. Reach her on 06-12345678 or sanne.devries@example.nl.";
 
 try {
   for (const scheme of ["light", "dark"]) {
@@ -31,9 +37,10 @@ try {
       channel: "chromium",
       headless: true,
       colorScheme: scheme,
+      locale: lang === "nl" ? "nl-NL" : "en-GB",
       viewport: { width: 1100, height: 760 },
       deviceScaleFactor: 2,
-      args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
+      args: [`--lang=${lang}`, `--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
     });
     for (const site of ["chatgpt", "claude"]) {
       const page = await ctx.newPage();
@@ -51,7 +58,7 @@ try {
       if (site === "claude") {
         await page.locator(".ProseMirror").click();
         await page.keyboard.type(" Extra.");
-        await panel.getByRole("button", { name: /Vervangen en versturen/ }).click();
+        await panel.getByRole("button", { name: T.replaceAndSend }).click();
         await page.locator("[data-waakhond-ui] .notice").waitFor();
         await page.waitForTimeout(250);
         await page.screenshot({ path: join(out, `notice-${site}-${scheme}.png`) });
@@ -59,10 +66,10 @@ try {
         continue;
       }
       if (site === "chatgpt" && scheme === "light") {
-        await panel.getByLabel("Telefoon", { exact: true }).uncheck();
+        await panel.getByLabel(T.types.TELEFOON.short, { exact: true }).uncheck();
         await panel.screenshot({ path: join(out, `panel-unticked-${site}-${scheme}.png`) });
-        await panel.getByLabel("Telefoon", { exact: true }).check();
-        await panel.getByRole("button", { name: /Vervangen en versturen/ }).focus();
+        await panel.getByLabel(T.types.TELEFOON.short, { exact: true }).check();
+        await panel.getByRole("button", { name: T.replaceAndSend }).focus();
       }
       {
         await page.keyboard.press("Enter");

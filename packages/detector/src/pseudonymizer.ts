@@ -1,5 +1,5 @@
 import { detect } from "./detect.ts";
-import { PII_TYPES } from "./types.ts";
+import { PLACEHOLDER_LABELS, placeholderPattern } from "./labels.ts";
 import type { DetectOptions, Detection, PiiType } from "./types.ts";
 
 export interface Replacement {
@@ -35,16 +35,39 @@ export interface PseudonymizerOptions {
    * left them on the page. Reusing one would make "[PERSOON_1]" mean two people.
    */
   isReserved?: (placeholder: string) => boolean;
+  /** The words inside placeholders. Default: Dutch (`PLACEHOLDER_LABELS.nl`). */
+  labels?: Readonly<Partial<Record<PiiType, string>>>;
 }
 
 export class Pseudonymizer {
   readonly #isReserved: (placeholder: string) => boolean;
+  #labels: Record<PiiType, string> = { ...PLACEHOLDER_LABELS.nl };
+  /** Every label this instance may have issued, so restore keeps working after a language switch. */
+  readonly #knownLabels = new Set<string>([...Object.values(PLACEHOLDER_LABELS.nl), ...Object.values(PLACEHOLDER_LABELS.en)]);
   readonly #byKey = new Map<string, string>(); // normalised value -> placeholder
   readonly #byPlaceholder = new Map<string, string>(); // placeholder -> original value
   readonly #counters = new Map<PiiType, number>();
 
   constructor(options: PseudonymizerOptions = {}) {
     this.#isReserved = options.isReserved ?? (() => false);
+    if (options.labels) this.setLabels(options.labels);
+  }
+
+  /**
+   * Change the words used in new placeholders (e.g. when the user switches
+   * language). Values that already have a placeholder keep it.
+   */
+  setLabels(labels: Readonly<Partial<Record<PiiType, string>>>): void {
+    for (const [type, label] of Object.entries(labels) as [PiiType, string][]) {
+      if (!/^[A-Z][A-Z_]*[A-Z]$|^[A-Z]$/.test(label)) throw new Error(`Invalid placeholder label: ${label}`);
+      this.#labels[type] = label;
+      this.#knownLabels.add(label);
+    }
+  }
+
+  /** A fresh global pattern matching every placeholder form this instance can restore. */
+  placeholderPattern(): RegExp {
+    return placeholderPattern(this.#knownLabels);
   }
 
   /** Run the detector with the given options. */
@@ -82,8 +105,8 @@ export class Pseudonymizer {
   /** Replace every placeholder this instance issued with its real value. */
   restore(text: string): string {
     if (this.#byPlaceholder.size === 0) return text;
-    return text.replace(PLACEHOLDER_PATTERN, (match: string, type: string, n: string) => {
-      return this.#byPlaceholder.get(`[${type}_${n}]`) ?? match;
+    return text.replace(this.placeholderPattern(), (match: string, label: string, n: string) => {
+      return this.#byPlaceholder.get(`[${label.replace(/\\/g, "")}_${n}]`) ?? match;
     });
   }
 
@@ -105,7 +128,7 @@ export class Pseudonymizer {
     if (existing !== undefined) return existing;
     const n = this.#nextFree(type, counters.get(type) ?? this.#counters.get(type) ?? 0);
     counters.set(type, n);
-    const placeholder = `[${type}_${n}]`;
+    const placeholder = `[${this.#labels[type]}_${n}]`;
     draft.set(key, placeholder);
     return placeholder;
   }
@@ -113,7 +136,7 @@ export class Pseudonymizer {
   /** The next number after `last` whose placeholder is not reserved. */
   #nextFree(type: PiiType, last: number): number {
     let n = last + 1;
-    while (this.#isReserved(`[${type}_${n}]`)) n++;
+    while (this.#isReserved(`[${this.#labels[type]}_${n}]`)) n++;
     return n;
   }
 
@@ -123,21 +146,12 @@ export class Pseudonymizer {
     if (existing !== undefined) return existing;
     const n = this.#nextFree(type, this.#counters.get(type) ?? 0);
     this.#counters.set(type, n);
-    const placeholder = `[${type}_${n}]`;
+    const placeholder = `[${this.#labels[type]}_${n}]`;
     this.#byKey.set(key, placeholder);
     this.#byPlaceholder.set(placeholder, value);
     return placeholder;
   }
 }
-
-/**
- * Matches [TYPE_N], the markdown-escaped \[TYPE\_N\], and a bare TYPE_N.
- * Brackets are optional on each side because chat UIs sometimes drop them.
- */
-const PLACEHOLDER_PATTERN = new RegExp(
-  String.raw`(?:\\?\[)?\b(${PII_TYPES.join("|")})\\?_(\d{1,4})\b(?:\\?\])?`,
-  "g",
-);
 
 /** Two spellings of the same value should share a placeholder. */
 function normalise(type: PiiType, value: string): string {

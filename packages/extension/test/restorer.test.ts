@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { Pseudonymizer } from "@waakhond/detector";
+import { PLACEHOLDER_LABELS, Pseudonymizer } from "@waakhond/detector";
+import { STRINGS } from "../src/shared/i18n.ts";
 import { afterEach, describe, expect, it } from "vitest";
 import { ReplyRestorer } from "../src/content/restorer.ts";
 
@@ -94,6 +95,19 @@ describe("ReplyRestorer", () => {
     await flush();
     await flush();
     expect(visibleText(reply)).toBe("A Sanne B Daan C");
+  });
+
+  it("restores English placeholders and labels the value in English", async () => {
+    document.body.innerHTML = `<main><div id="reply"></div></main>`;
+    const p = new Pseudonymizer({ labels: PLACEHOLDER_LABELS.en });
+    p.pseudonymize("Born on 12-03-1987, geboren op 12-03-1987");
+    restorer = new ReplyRestorer(document.body, p, () => STRINGS.en);
+    restorer.start();
+    const reply = document.getElementById("reply")!;
+    reply.textContent = "Your date of birth is [DATE_OF_BIRTH_1].";
+    await flush();
+    expect(visibleText(reply)).toBe("Your date of birth is 12-03-1987.");
+    expect(reply.querySelector("[data-waakhond-value]")?.getAttribute("title")).toBe("Waakhond: the AI saw [DATE_OF_BIRTH_1]");
   });
 
   it("restores placeholders in replies that appear later", async () => {

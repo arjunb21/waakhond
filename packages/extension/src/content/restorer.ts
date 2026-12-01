@@ -1,5 +1,6 @@
-import { PII_TYPES } from "@waakhond/detector";
 import type { Pseudonymizer } from "@waakhond/detector";
+import { STRINGS } from "../shared/i18n.ts";
+import type { Strings } from "../shared/i18n.ts";
 import { hostTheme } from "./theme.ts";
 
 /** Our own UI is rendered inside an element with this attribute. */
@@ -7,10 +8,6 @@ export const UI_HOST_ATTRIBUTE = "data-waakhond-ui";
 /** Marks the inline elements that show a restored value. */
 export const VALUE_HOST_ATTRIBUTE = "data-waakhond-value";
 
-/** [TYPE_N], \[TYPE\_N\] or a bare TYPE_N, as they appear in rendered replies. */
-const PLACEHOLDER = new RegExp(String.raw`(?:\\?\[)?\b(?:${PII_TYPES.join("|")})\\?_\d{1,4}\b(?:\\?\])?`, "g");
-/** Same pattern without the g flag, for a stateless presence check (a global regex's test() moves lastIndex). */
-const HAS_PLACEHOLDER = new RegExp(PLACEHOLDER.source);
 
 /** Values shown in closed shadow roots. Lives in the extension's isolated world only. */
 const shownValues = new WeakMap<Element, string>();
@@ -56,6 +53,7 @@ interface Group {
 export class ReplyRestorer {
   readonly #root: Node;
   readonly #pseudonymizer: Pseudonymizer;
+  readonly #strings: () => Strings;
   readonly #groups = new Set<Group>();
   readonly #anchors = new WeakSet<Text>();
   readonly #ours = new WeakSet<Node>();
@@ -63,9 +61,15 @@ export class ReplyRestorer {
   #scheduled = false;
   #restored = 0;
 
-  constructor(root: Node, pseudonymizer: Pseudonymizer) {
+  constructor(root: Node, pseudonymizer: Pseudonymizer, strings: () => Strings = () => STRINGS.nl) {
     this.#root = root;
     this.#pseudonymizer = pseudonymizer;
+    this.#strings = strings;
+  }
+
+  /** Placeholders in any label this tab may have used (Dutch, English, ...). */
+  #pattern(): RegExp {
+    return this.#pseudonymizer.placeholderPattern();
   }
 
   /** For tests: the value a value-host shows inside its closed shadow root. */
@@ -119,10 +123,12 @@ export class ReplyRestorer {
     const doc = this.#root.ownerDocument ?? (this.#root as Document);
     const walker = doc.createTreeWalker(this.#root, NodeFilter.SHOW_TEXT);
     const todo: Text[] = [...rebuild];
+    // Without the g flag, for a stateless presence check (a global regex's test() moves lastIndex).
+    const hasPlaceholder = new RegExp(this.#pattern().source);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const text = node as Text;
       if (this.#ours.has(text) || this.#anchors.has(text) || rebuild.includes(text)) continue;
-      if (HAS_PLACEHOLDER.test(text.data) && !isExcluded(text)) todo.push(text);
+      if (hasPlaceholder.test(text.data) && !isExcluded(text)) todo.push(text);
     }
     for (const text of todo) this.#split(text);
   }
@@ -133,7 +139,7 @@ export class ReplyRestorer {
     const pieces: Node[] = [];
     let cursor = 0;
     let first = -1;
-    for (const m of data.matchAll(PLACEHOLDER)) {
+    for (const m of data.matchAll(this.#pattern())) {
       const value = this.#pseudonymizer.restore(m[0]);
       if (value === m[0]) continue; // not one of ours
       if (first < 0) first = m.index;
@@ -157,7 +163,7 @@ export class ReplyRestorer {
   /** Number of placeholders in `text` that this tab can restore. */
   #knownIn(text: string): number {
     let n = 0;
-    for (const m of text.matchAll(PLACEHOLDER)) if (this.#pseudonymizer.restore(m[0]) !== m[0]) n++;
+    for (const m of text.matchAll(this.#pattern())) if (this.#pseudonymizer.restore(m[0]) !== m[0]) n++;
     return n;
   }
 
@@ -170,7 +176,7 @@ export class ReplyRestorer {
   #valueHost(doc: Document, value: string, placeholder: string): HTMLElement {
     const host = doc.createElement("span");
     host.setAttribute(VALUE_HOST_ATTRIBUTE, "");
-    host.title = `Waakhond: de AI zag ${placeholder.replace(/\\/g, "")}`;
+    host.title = this.#strings().restoredTitle(placeholder.replace(/\\/g, ""));
     const shadow = host.attachShadow({ mode: "closed" });
     const style = doc.createElement("style");
     style.textContent = valueStyle(hostTheme(doc));

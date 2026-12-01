@@ -27,7 +27,9 @@ test.beforeAll(async () => {
   context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), "waakhond-e2e-")), {
     channel: "chromium",
     headless: true,
-    args: [`--disable-extensions-except=${extensionPath}`, `--load-extension=${extensionPath}`],
+    // These tests read the Dutch interface; the English one switches language itself.
+    locale: "nl-NL",
+    args: [`--lang=nl`, `--disable-extensions-except=${extensionPath}`, `--load-extension=${extensionPath}`],
   });
   context.on("request", (r) => requests.push(r.url()));
   context.on("page", (p) => {
@@ -153,6 +155,29 @@ test("the popup switches a type off, and the page follows", async () => {
   await expect.poll(() => sent(page)).toEqual(["Hoi Sanne, BSN [BSN_1]"]);
 
   await popup.getByRole("switch", { name: "Namen vervangen" }).check();
+  await popup.close();
+  await page.close();
+});
+
+test("in English: the panel speaks English and the AI receives English placeholders", async () => {
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId(extensionPath)}/popup.html`);
+  await popup.getByRole("radio", { name: "EN" }).check();
+  await expect(popup.getByText("Types of data")).toBeVisible();
+  await expect(popup.getByRole("switch", { name: "Replace names" })).toBeVisible();
+
+  const page = await openMock("claude");
+  await page.keyboard.type("Hi Sanne, call me on 06-12345678");
+  await page.getByRole("button", { name: "Send message" }).click();
+  await expect(panel(page).locator("h2")).toHaveText("Waakhond is checking your message");
+  await expect(panel(page).locator(".message")).toHaveText("Hi PERSON_1, call me on PHONE_1");
+  await panel(page).getByRole("button", { name: "Replace and send" }).click();
+  await expect.poll(() => sent(page)).toEqual(["Hi [PERSON_1], call me on [PHONE_1]"]);
+  await expect.poll(() => accessibleText(page)).toContain("06-12345678");
+
+  // Back to Dutch for the remaining tests.
+  await popup.getByRole("radio", { name: "NL" }).check();
+  await expect(popup.getByText("Soorten gegevens")).toBeVisible();
   await popup.close();
   await page.close();
 });

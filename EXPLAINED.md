@@ -131,6 +131,10 @@ There is a subtlety here, found in the security review. The chat website's own c
 
 After a reload, Waakhond's memory is empty, so it starts counting labels at 1 again. But older replies on the page may still show `[PERSOON_1]` from before, standing for someone else. So before handing out a label, Waakhond checks whether that label is already visible on the page, and skips it if so. The new person becomes `[PERSOON_2]`, the old reply keeps showing `[PERSOON_1]`, and nobody's data is shown in the wrong place.
 
+### English and Dutch
+
+Everything Waakhond shows exists in both languages, in one small dictionary file (`shared/i18n.ts`); a test checks that no sentence is missing in either language. The setting starts on "auto": a Dutch browser gets Dutch, any other browser gets English. The EN | NL switch in the popup overrides that. The labels the AI sees follow the same choice: `[PERSON_1]` in English, `[PERSOON_1]` in Dutch. If you switch in the middle of a conversation, values that already have a label keep it, so the AI never sees one person under two names.
+
 ### The popup
 
 The toolbar popup has the master switch, the "show review before sending" switch, one switch per type of data, and the status of the current tab: how many values Waakhond is holding in memory there, and a button to forget them all.

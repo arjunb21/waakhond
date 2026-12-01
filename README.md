@@ -23,10 +23,10 @@ All data in these images is synthetic.
 People paste client notes, emails and case files into AI chatbots every day. In the Netherlands those texts are full of BSNs, IBANs, names and addresses: personal data under the AVG/GDPR that then sits on someone else's servers. Waakhond lets you keep using the AI while the personal data stays on your machine:
 
 ```text
-You type     Beste Sanne, je BSN 111222333 staat in het dossier.
-AI receives  Beste [PERSOON_1], je BSN [BSN_1] staat in het dossier.
-AI replies   Dank je, [PERSOON_1]! Ik heb [BSN_1] genoteerd.
-You see      Dank je, Sanne! Ik heb 111222333 genoteerd.
+You type     Write to Mrs Sanne de Vries that her BSN 111222333 is on file.
+AI receives  Write to Mrs [PERSON_1] that her BSN [BSN_1] is on file.
+AI replies   Dear Mrs [PERSON_1], we have recorded BSN [BSN_1].
+You see      Dear Mrs Sanne de Vries, we have recorded BSN 111222333.
 ```
 
 ## How it works
@@ -42,16 +42,20 @@ The plain-language tour of every part is in [EXPLAINED.md](EXPLAINED.md). The re
 
 | Type | Placeholder | Example (synthetic) | How |
 |---|---|---|---|
-| Names | `[PERSOON_n]` | Sanne de Vries, J.P. de Vries, mevrouw Visser | name lists + context clues |
+| Names | `[PERSON_n]` / `[PERSOON_n]` | Sanne de Vries, J.P. de Vries, mevrouw Visser | name lists + context clues |
 | BSN | `[BSN_n]` | 111 222 333 | 9 digits + elfproef |
 | IBAN | `[IBAN_n]` | NL91 ABNA 0417 1643 00 | shape + mod-97, all SEPA countries |
 | E-mail | `[EMAIL_n]` | sanne@example.nl | pattern |
-| Phone | `[TELEFOON_n]` | 06-12345678, +31 6 …, 020-… | Dutch numbering plan |
+| Phone | `[PHONE_n]` / `[TELEFOON_n]` | 06-12345678, +31 6 …, 020-… | Dutch numbering plan |
 | Postcode | `[POSTCODE_n]` | 1234 AB | 4 digits + 2 letters, never SA/SD/SS |
-| Street + number | `[ADRES_n]` | Kerkstraat 12, Laan van Meerdervoort 120-B | street suffixes + context |
-| Date of birth | `[GEBOORTEDATUM_n]` | geboren op 12-03-1987 | date + birth keyword |
+| Street + number | `[ADDRESS_n]` / `[ADRES_n]` | Kerkstraat 12, Laan van Meerdervoort 120-B | street suffixes + context |
+| Date of birth | `[DATE_OF_BIRTH_n]` / `[GEBOORTEDATUM_n]` | geboren op 12-03-1987 | date + birth keyword |
 
 Every type can be switched off in the popup.
+
+## English and Dutch
+
+The interface is available in **English** and **Dutch**. By default it follows your browser's language; the **EN | NL** switch in the popup changes it. The placeholders follow the language too: `[PERSON_1]`, `[PHONE_1]`, `[ADDRESS_1]` and `[DATE_OF_BIRTH_1]` in English, `[PERSOON_1]`, `[TELEFOON_1]`, `[ADRES_1]` and `[GEBOORTEDATUM_1]` in Dutch.
 
 ## Results
 
