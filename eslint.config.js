@@ -32,8 +32,18 @@ export default tseslint.config(
     },
   },
   {
+    // Tests assert on array elements they have just checked exist.
+    files: ["**/test/**", "**/*.test.ts"],
+    rules: { "@typescript-eslint/no-non-null-assertion": "off" },
+  },
+  {
     // Node scripts (eval, generator, build) may log to the console.
     files: ["eval/**", "testset/**", "scripts/**", "packages/extension/build.mjs"],
     rules: { "no-console": "off" },
+  },
+  {
+    rules: {
+      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
+    },
   },
 );
