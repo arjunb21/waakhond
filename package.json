@@ -16,9 +16,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint .",
-    "typecheck": "tsc -b packages/detector packages/extension eval",
-    "eval": "node --experimental-strip-types eval/run.ts",
-    "testset:generate": "node --experimental-strip-types testset/generate.ts",
+    "typecheck": "tsc -p packages/detector --noEmit && tsc -p eval",
+    "eval": "node eval/run.ts",
+    "testset:generate": "node testset/generate.ts && node testset/build-heldout.ts",
     "check": "npm run lint && npm run typecheck && npm test && npm run eval -- --check"
   },
   "devDependencies": {
