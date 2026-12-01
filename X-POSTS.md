@@ -2,7 +2,33 @@
 
 Draft posts, one per milestone. Not posted. Each is at most 280 characters (checked by script when this file was written).
 
-## Launch post (with the demo video)
+## Launch thread (final)
+
+**Post 1, with the video** (attach `waakhond-demo.mp4`; 258 characters)
+
+I built a Chrome extension that stops ChatGPT and Claude from ever seeing your personal data.
+
+Before you hit send, Waakhond swaps names, BSNs, IBANs and addresses for placeholders. The AI answers, and you see the real values again.
+
+100% local. Open source.
+
+**Post 2, reply to post 1, with the link** (243 characters)
+
+How it works:
+• BSN checked with the elfproef, IBAN with mod-97
+• names via Dutch name lists + context clues
+• tested on 600 synthetic texts: BSN/IBAN 100%, names 95.8% precision on unseen texts
+• English + Dutch
+
+Code: github.com/arjunb21/waakhond
+
+**Post 3, reply to post 2** (106 characters)
+
+Funniest moment while testing: ChatGPT warned me not to share my BSN in a chat.
+
+It only ever saw [BSN_1].
+
+## Launch post (earlier single-post version)
 
 Attach `docs/images/demo.gif` (or the MP4 version in your Downloads folder). The demo uses the English interface.
 
