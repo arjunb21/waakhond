@@ -1,6 +1,6 @@
 {
   "name": "@waakhond/detector",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Detects and pseudonymises Dutch personal data (BSN, IBAN, phone, postcode, names...) in plain text. Runs in the browser and in Node, with zero dependencies.",
   "license": "MIT",
   "type": "module",

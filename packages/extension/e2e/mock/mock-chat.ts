@@ -34,7 +34,7 @@ const send: Command = (state) => {
   addMessage("user", text);
   // Clear the editor like the real sites do.
   view.dispatch(state.tr.delete(0, state.doc.content.size));
-  void streamReply(`Ik heb je bericht ontvangen: "${text}". Kan ik nog iets doen?`);
+  void streamReply(`Here is a short summary: ${text} Anything else I can help with?`);
   return true;
 };
 

@@ -1,6 +1,6 @@
 # Privacy policy: Waakhond
 
-*Last updated: 1 December 2026*
+*Last updated: 1 December 2026 (version 1.0.0)*
 
 Waakhond is a browser extension that replaces personal data in messages you type into ChatGPT (chatgpt.com, chat.openai.com) and Claude (claude.ai) with placeholders before they are sent, and shows the real values again in the replies on your screen.
 
@@ -16,6 +16,15 @@ On chatgpt.com, chat.openai.com and claude.ai only, Waakhond reads:
 - the text shown on the page, to find its own placeholders (such as `[PERSOON_1]`) and show the real values in their place.
 
 It does not run on any other website.
+
+## Personal data Waakhond handles
+
+To do its job, Waakhond handles two kinds of user data, **only on your device**:
+
+- **Personally identifiable information** found in your messages: names, addresses, email addresses, phone numbers, dates of birth, BSNs and IBANs.
+- **Website content**: the text of the message you are about to send and of the AI's reply on the supported sites.
+
+This data is processed in your browser to replace it before sending and to show it again in replies. It is never transmitted to us or to anyone else, never sold, and never used for any other purpose.
 
 ## What Waakhond stores
 

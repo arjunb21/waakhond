@@ -21,7 +21,8 @@
     "testset:generate": "node testset/generate.ts && node testset/build-heldout.ts",
     "check": "npm run lint && npm run typecheck && npm test && npm run eval -- --check",
     "build:dev": "node packages/extension/build.mjs --dev",
-    "test:e2e": "npm run build:dev && playwright test"
+    "test:e2e": "npm run build:dev && playwright test",
+    "package": "npm run build && node scripts/package-extension.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
