@@ -175,3 +175,10 @@ describe("code review: imperative verbs at the start of a prompt are not names",
     expect(found(text, "PERSOON")).toEqual([name]);
   });
 });
+
+describe("security review: verbs must not block names that are spelled the same", () => {
+  it("still finds a name that is also a verb (Wil, Kan)", () => {
+    expect(found("Gisteren sprak ik Wil de Vries over het dossier.", "PERSOON")).toEqual(["Wil de Vries"]);
+    expect(found("Afspraak met mevrouw Kan om tien uur.", "PERSOON")).toEqual(["Kan"]);
+  });
+});

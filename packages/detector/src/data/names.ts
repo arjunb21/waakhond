@@ -157,6 +157,17 @@ export const GROUP_WORDS: ReadonlySet<string> = new Set(
   lezers meneer mevrouw heer vriend vrienden vriendin buurman buurvrouw familie ouders kinderen jongens meiden`),
 );
 
+/**
+ * Imperative verbs that open many prompts ("Bel Sanne", "Vraag Lotte"). Only used
+ * to stop a name from being extended backwards over them; they are NOT general
+ * non-names, because some are names too (Wil de Vries, mevrouw Kan).
+ */
+export const IMPERATIVE_VERBS: ReadonlySet<string> = new Set(
+  words(`Bel Mail Stuur App Vraag Zeg Geef Laat Check Bekijk Lees Schrijf Maak Plan Neem Help Herinner Informeer Vat
+  Herschrijf Vertaal Controleer Beantwoord Feliciteer Bedank Nodig Meld Regel Zoek Noteer Verstuur Wil Kan Moet Mag
+  Zal Stuurt Belt Mailt Vraagt Zegt Geeft`),
+);
+
 /** Places whose second word looks like a surname: "Den Bosch", "Den Haag". */
 export const DEN_PLACES: ReadonlySet<string> = new Set(words(`Bosch Haag Helder Burg Hoorn Dolder Dungen Ham Bommel Hout Oever Ilp`));
 
@@ -214,8 +225,5 @@ export const NOT_NAMES: ReadonlySet<string> = new Set(
   Lieve Liefste Geachte Vanmorgen Vannacht Overmorgen Eergisteren Inmiddels Binnenkort Zojuist Net Even Zeker Mevr
   Volgens Voorbeeld Deadline Planning Project Status Update Vraag Antwoord Taak Actie Besluit Conclusie Advies
   Eerste Tweede Laatste Graag Hartelijke Hartelijk
-  Bel Bellen Mail Mailen Stuur Sturen App Appen Vraag Vragen Zeg Geef Laat Check Bekijk Lees Schrijf Maak Plan Neem
-  Help Herinner Informeer Vat Herschrijf Vertaal Controleer Beantwoord Antwoord Feliciteer Bedank Nodig Uitnodigen
-  Meld Regel Zoek Noteer Verstuur Stuurt Belt Mailt Vraagt Zegt Geeft Wil Kan Moet Mag Zal Graag Gefeliciteerd
 `),
 );

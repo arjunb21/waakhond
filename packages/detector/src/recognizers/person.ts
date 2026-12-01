@@ -11,6 +11,7 @@ import {
   GREETING_WORDS,
   GROUP_WORDS,
   HONORIFICS,
+  IMPERATIVE_VERBS,
   NAME_FIELD_LABELS,
   NOT_NAMES,
   PARTICLES,
@@ -363,6 +364,7 @@ function extendOverGivenNames(text: string, span: Span): Span {
     if (!m || word === undefined) break;
     if (
       NOT_NAMES.has(word) ||
+      IMPERATIVE_VERBS.has(word) ||
       ROLE_WORDS.has(word) ||
       isCompanyWord(word) ||
       STREET_ENDING.test(word) ||
