@@ -250,14 +250,46 @@ describe("SendGuard", () => {
       });
       ctx.guard.detach();
       guard.attach();
-      const saved: string[] = [];
-      save.addEventListener("click", () => saved.push(edit.value));
-      ctx.composer.value = ""; // the main composer is empty
-      edit.value = "Mijn BSN is 111222333";
-      save.click();
-      await flush();
-      expect(saved).toEqual(["Mijn BSN is [BSN_1]"]);
-      guard.detach();
+      try {
+        const saved: string[] = [];
+        save.addEventListener("click", () => saved.push(edit.value));
+        ctx.composer.value = ""; // the main composer is empty
+        edit.value = "Mijn BSN is 111222333";
+        save.click();
+        await flush();
+        expect(saved).toEqual(["Mijn BSN is [BSN_1]"]);
+      } finally {
+        guard.detach();
+      }
+    });
+
+    it("still checks the main composer when the send button's form holds a different, empty editor", async () => {
+      document.body.innerHTML = `<div id="main" contenteditable="true"></div><form><textarea hidden></textarea><button type="button" aria-label="Send message">send</button></form>`;
+      const main = document.getElementById("main") as HTMLElement;
+      const button = document.querySelector("button") as HTMLButtonElement;
+      main.append("Mijn BSN is 111222333");
+      const reviews: ReviewRequest[] = [];
+      const guard = new SendGuard({
+        doc: document,
+        win: window,
+        adapter: { id: "chatgpt", name: "t", hostnames: [], findComposer: () => main, findSendButton: () => button },
+        pseudonymizer: new Pseudonymizer(),
+        ui: { review: (r) => (reviews.push(r), Promise.resolve({ action: "cancel" })), notify: () => undefined },
+        getSettings: () => DEFAULT_SETTINGS,
+      });
+      ctx = setup({ action: "cancel" });
+      ctx.guard.detach();
+      document.body.prepend(main, button.closest("form") as HTMLElement);
+      guard.attach();
+      try {
+        const clicked = new MouseEvent("click", { bubbles: true, cancelable: true });
+        button.dispatchEvent(clicked);
+        await flush();
+        expect(reviews).toHaveLength(1);
+        expect(clicked.defaultPrevented).toBe(true);
+      } finally {
+        guard.detach();
+      }
     });
 
     it("leaves unrelated buttons alone", async () => {

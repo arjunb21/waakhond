@@ -86,17 +86,14 @@ export class SendGuard {
     if (!(event.target instanceof Element)) return;
     const button = this.#deps.adapter.findSendButton(this.#deps.doc);
     if (button?.contains(event.target)) {
-      // Use the main composer only if this button belongs to it; a look-alike button
-      // in another form (e.g. "Send message" when editing an earlier message) must
-      // check its own editor, or that text would go out unchecked.
+      // Check every editor this button could send: the main composer AND the editor
+      // next to the button (a look-alike "Send message" may belong to the box for
+      // editing an earlier message). Checking only one of them could let the other
+      // one's text out unchecked, so the first one with personal data stops the send.
       const composer = this.#deps.adapter.findComposer(this.#deps.doc);
-      const scope = button.closest("form, fieldset");
-      if (composer && (!scope || scope.contains(composer))) {
-        this.#intercept(event, composer);
-        return;
-      }
-      const editor = editorNear(button);
-      if (editor) this.#intercept(event, editor, button);
+      const near = editorNear(button);
+      if (composer && this.#intercept(event, composer)) return;
+      if (near && near !== composer) this.#intercept(event, near, button);
       return;
     }
     // Any other submit-like button that belongs to an editor ("Verzenden", "Opslaan", type=submit).
@@ -112,17 +109,20 @@ export class SendGuard {
     this.#intercept(event, composer);
   };
 
-  /** `trigger` is the control to use again for sending; without it, the site's main send button. */
-  #intercept(event: Event, composer: HTMLElement, trigger?: HTMLElement): void {
-    if (this.#bypass) return; // our own re-send
+  /**
+   * `trigger` is the control to use again for sending; without it, the site's main send button.
+   * Returns true when the send was stopped (for review, while busy, or because it could not be read).
+   */
+  #intercept(event: Event, composer: HTMLElement, trigger?: HTMLElement): boolean {
+    if (this.#bypass) return false; // our own re-send
     if (this.#busy) {
       // A review is already open: swallow repeated clicks and Enters.
       event.preventDefault();
       event.stopImmediatePropagation();
-      return;
+      return true;
     }
     const settings = this.#deps.getSettings();
-    if (!settings.enabled) return;
+    if (!settings.enabled) return false;
 
     let text: string;
     try {
@@ -132,11 +132,11 @@ export class SendGuard {
       event.preventDefault();
       event.stopImmediatePropagation();
       this.#deps.ui.notify("Waakhond kon je bericht niet volledig lezen en heeft het niet verstuurd.");
-      return;
+      return true;
     }
-    if (text.trim() === "") return;
+    if (text.trim() === "") return false;
     const detections = this.#deps.pseudonymizer.findAll(text, { enabled: settings.types });
-    if (detections.length === 0) return;
+    if (detections.length === 0) return false;
 
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -144,6 +144,7 @@ export class SendGuard {
     void this.#handle(composer, text, detections, settings, trigger).finally(() => {
       this.#busy = false;
     });
+    return true;
   }
 
   async #handle(
