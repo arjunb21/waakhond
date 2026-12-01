@@ -11,37 +11,43 @@ Repo notes for whoever resumes:
 - [x] Monorepo with npm workspaces (`packages/detector`, `packages/extension`)
 - [x] TypeScript, ESLint (flat config, bans network APIs), Vitest configs
 - [x] Labelling guide `testset/LABELING.md`
-- [ ] GitHub Actions CI (lint, typecheck, test, eval)
-- [ ] MIT licence, initial commit
+- [x] GitHub Actions CI (lint, typecheck, test, eval)
+- [x] MIT licence, initial commit
 
 ## Phase 1: test set + detector + evaluation
-- [ ] Held-out set written independently (`testset/heldout-raw.jsonl` -> `testset/heldout.jsonl`)
-- [ ] Generator for ~400 dev texts (`testset/generate.ts` -> `testset/dev.jsonl`)
-- [ ] Detector, test-first: checksums (elfproef, mod-97)
-- [ ] Detector: BSN, IBAN, email, phone
-- [ ] Detector: postcode, address, date of birth
-- [ ] Detector: person names (lists + context)
-- [ ] Detector: overlap resolution, per-type toggles, pseudonymiser + restore
-- [ ] Eval script -> `eval/RESULTS.md` (precision/recall per type, dev + held-out)
-- [ ] Improve weakest types until plateau / structured types >= 95%
-- [ ] Phase 1 security + code review, fixes
+- [x] Held-out set written independently (`testset/heldout-raw.jsonl` -> `testset/heldout.jsonl`)
+- [x] Generator for ~400 dev texts (`testset/generate.ts` -> `testset/dev.jsonl`)
+- [x] Detector, test-first: checksums (elfproef, mod-97)
+- [x] Detector: BSN, IBAN, email, phone
+- [x] Detector: postcode, address, date of birth
+- [x] Detector: person names (lists + context)
+- [x] Detector: overlap resolution, per-type toggles, pseudonymiser + restore
+- [x] Eval script -> `eval/RESULTS.md` (precision/recall per type, dev + held-out)
+- [x] Improve weakest types until plateau / structured types >= 95%
+- [x] Phase 1/2 security review: automatic security-guidance hook on every commit; 2 findings fixed (restorer DOM leak, composer read)
 
 ## Phase 2: extension
-- [ ] Manifest V3, minimal permissions, esbuild build
-- [ ] Site adapters: chatgpt.com, claude.ai
-- [ ] Intercept send, replace, preview with undo-for-this-message
-- [ ] Restore real values in displayed replies
-- [ ] Popup: on/off + per-type toggles
-- [ ] Unit tests for the extension logic (jsdom)
-- [ ] Test in Chrome (DevTools MCP) on a local mock page: console clean, zero network requests
-- [ ] Phase 2 security + code review, fixes
+- [x] Manifest V3, minimal permissions, esbuild build
+- [x] Site adapters: chatgpt.com, claude.ai
+- [x] Intercept send, replace, preview with undo-for-this-message
+- [x] Restore real values in displayed replies
+- [x] Popup: on/off + per-type toggles
+- [x] Unit tests for the extension logic (jsdom)
+- [x] Test in Chrome on local ProseMirror mock pages (Playwright, real Chromium + unpacked extension): console clean, zero network requests. DevTools MCP's extension tools are off by default (needs `--categoryExtensions`): left for the user.
+- [x] Impeccable finish review: 7 of 8 fixes verified, follow-ups applied
+
+## Notes
+- Validation split (100 texts, independent) added in Phase 1; see DECISIONS.md D3.
+- Repo is private on GitHub until the final reviews are done (DECISIONS.md D17).
 
 ## Phase 3: polish
-- [ ] README (what/why/install/results table/limitations/GIF placeholder/privacy)
-- [ ] Privacy policy page (`docs/privacy.html` + `PRIVACY.md`)
-- [ ] CI runs tests + eval
+- [x] README (what/why/install/results table/limitations/GIF placeholder/privacy)
+- [x] Privacy policy page (`docs/privacy.html` + `PRIVACY.md`)
+- [x] CI runs tests + eval
 - [ ] Final security + code review, findings fixed or documented
-- [ ] DECISIONS.md, EXPLAINED.md, X-POSTS.md complete
+- [ ] DECISIONS.md, EXPLAINED.md, X-POSTS.md complete (drafted; final pass after reviews)
+- [ ] DESIGN.md (Impeccable documenter)
+- [ ] Make the repository public
 
 ## Needs the user
 - [ ] Logged-in tests on chatgpt.com and claude.ai

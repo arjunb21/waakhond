@@ -1,0 +1,511 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T20:00:00Z",
+  "title": "Design System: Waakhond",
+  "extensions": {
+    "colorMeta": {
+      "signal-yellow": {
+        "role": "primary",
+        "displayName": "Signal Yellow",
+        "canonical": "oklch(87.7% 0.174 92.5)",
+        "tonalRamp": [
+          "oklch(15.0% 0.083 92.5)",
+          "oklch(26.0% 0.105 92.5)",
+          "oklch(37.0% 0.128 92.5)",
+          "oklch(48.0% 0.150 92.5)",
+          "oklch(60.0% 0.174 92.5)",
+          "oklch(72.0% 0.150 92.5)",
+          "oklch(84.0% 0.126 92.5)",
+          "oklch(95.0% 0.103 92.5)"
+        ]
+      },
+      "band-ink": {
+        "role": "primary",
+        "displayName": "Band Ink",
+        "canonical": "oklch(19.0% 0.008 107.1)",
+        "tonalRamp": [
+          "oklch(15.0% 0.004 107.1)",
+          "oklch(26.0% 0.005 107.1)",
+          "oklch(37.0% 0.006 107.1)",
+          "oklch(48.0% 0.007 107.1)",
+          "oklch(60.0% 0.008 107.1)",
+          "oklch(72.0% 0.007 107.1)",
+          "oklch(84.0% 0.006 107.1)",
+          "oklch(95.0% 0.005 107.1)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 89.9)",
+          "oklch(26.0% 0.000 89.9)",
+          "oklch(37.0% 0.000 89.9)",
+          "oklch(48.0% 0.000 89.9)",
+          "oklch(60.0% 0.000 89.9)",
+          "oklch(72.0% 0.000 89.9)",
+          "oklch(84.0% 0.000 89.9)",
+          "oklch(95.0% 0.000 89.9)"
+        ]
+      },
+      "form-grey": {
+        "role": "neutral",
+        "displayName": "Form Grey",
+        "canonical": "oklch(97.0% 0.007 97.4)",
+        "tonalRamp": [
+          "oklch(15.0% 0.003 97.4)",
+          "oklch(26.0% 0.004 97.4)",
+          "oklch(37.0% 0.005 97.4)",
+          "oklch(48.0% 0.006 97.4)",
+          "oklch(60.0% 0.007 97.4)",
+          "oklch(72.0% 0.006 97.4)",
+          "oklch(84.0% 0.005 97.4)",
+          "oklch(95.0% 0.004 97.4)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(19.0% 0.008 107.1)",
+        "tonalRamp": [
+          "oklch(15.0% 0.004 107.1)",
+          "oklch(26.0% 0.005 107.1)",
+          "oklch(37.0% 0.006 107.1)",
+          "oklch(48.0% 0.007 107.1)",
+          "oklch(60.0% 0.008 107.1)",
+          "oklch(72.0% 0.007 107.1)",
+          "oklch(84.0% 0.006 107.1)",
+          "oklch(95.0% 0.005 107.1)"
+        ]
+      },
+      "ink-quiet": {
+        "role": "neutral",
+        "displayName": "Quiet Ink",
+        "canonical": "oklch(44.4% 0.013 101.1)",
+        "tonalRamp": [
+          "oklch(15.0% 0.006 101.1)",
+          "oklch(26.0% 0.008 101.1)",
+          "oklch(37.0% 0.009 101.1)",
+          "oklch(48.0% 0.011 101.1)",
+          "oklch(60.0% 0.013 101.1)",
+          "oklch(72.0% 0.011 101.1)",
+          "oklch(84.0% 0.009 101.1)",
+          "oklch(95.0% 0.008 101.1)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(19.0% 0.008 107.1 / 0.14)",
+        "tonalRamp": [
+          "oklch(15.0% 0.004 107.1)",
+          "oklch(26.0% 0.005 107.1)",
+          "oklch(37.0% 0.006 107.1)",
+          "oklch(48.0% 0.007 107.1)",
+          "oklch(60.0% 0.008 107.1)",
+          "oklch(72.0% 0.007 107.1)",
+          "oklch(84.0% 0.006 107.1)",
+          "oklch(95.0% 0.005 107.1)"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "oklch(19.0% 0.008 107.1 / 0.32)",
+        "tonalRamp": [
+          "oklch(15.0% 0.004 107.1)",
+          "oklch(26.0% 0.005 107.1)",
+          "oklch(37.0% 0.006 107.1)",
+          "oklch(48.0% 0.007 107.1)",
+          "oklch(60.0% 0.008 107.1)",
+          "oklch(72.0% 0.007 107.1)",
+          "oklch(84.0% 0.006 107.1)",
+          "oklch(95.0% 0.005 107.1)"
+        ]
+      },
+      "field-fill": {
+        "role": "neutral",
+        "displayName": "Field Fill",
+        "canonical": "oklch(96.4% 0.065 97.1)",
+        "tonalRamp": [
+          "oklch(15.0% 0.031 97.1)",
+          "oklch(26.0% 0.039 97.1)",
+          "oklch(37.0% 0.048 97.1)",
+          "oklch(48.0% 0.056 97.1)",
+          "oklch(60.0% 0.065 97.1)",
+          "oklch(72.0% 0.056 97.1)",
+          "oklch(84.0% 0.047 97.1)",
+          "oklch(95.0% 0.039 97.1)"
+        ]
+      },
+      "ochre-mark": {
+        "role": "tertiary",
+        "displayName": "Ochre Mark",
+        "canonical": "oklch(54.1% 0.111 87.7)",
+        "tonalRamp": [
+          "oklch(15.0% 0.053 87.7)",
+          "oklch(26.0% 0.067 87.7)",
+          "oklch(37.0% 0.081 87.7)",
+          "oklch(48.0% 0.095 87.7)",
+          "oklch(60.0% 0.111 87.7)",
+          "oklch(72.0% 0.095 87.7)",
+          "oklch(84.0% 0.080 87.7)",
+          "oklch(95.0% 0.065 87.7)"
+        ]
+      },
+      "paper-dark": {
+        "role": "neutral",
+        "displayName": "Paper, dark",
+        "canonical": "oklch(22.5% 0.006 106.8)",
+        "tonalRamp": [
+          "oklch(15.0% 0.003 106.8)",
+          "oklch(26.0% 0.003 106.8)",
+          "oklch(37.0% 0.004 106.8)",
+          "oklch(48.0% 0.005 106.8)",
+          "oklch(60.0% 0.006 106.8)",
+          "oklch(72.0% 0.005 106.8)",
+          "oklch(84.0% 0.004 106.8)",
+          "oklch(95.0% 0.003 106.8)"
+        ]
+      },
+      "form-grey-dark": {
+        "role": "neutral",
+        "displayName": "Form Grey, dark",
+        "canonical": "oklch(25.9% 0.009 107.0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.004 107.0)",
+          "oklch(26.0% 0.005 107.0)",
+          "oklch(37.0% 0.007 107.0)",
+          "oklch(48.0% 0.008 107.0)",
+          "oklch(60.0% 0.009 107.0)",
+          "oklch(72.0% 0.008 107.0)",
+          "oklch(84.0% 0.007 107.0)",
+          "oklch(95.0% 0.005 107.0)"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Ink, dark",
+        "canonical": "oklch(95.4% 0.011 95.2)",
+        "tonalRamp": [
+          "oklch(15.0% 0.005 95.2)",
+          "oklch(26.0% 0.007 95.2)",
+          "oklch(37.0% 0.008 95.2)",
+          "oklch(48.0% 0.009 95.2)",
+          "oklch(60.0% 0.011 95.2)",
+          "oklch(72.0% 0.009 95.2)",
+          "oklch(84.0% 0.008 95.2)",
+          "oklch(95.0% 0.006 95.2)"
+        ]
+      },
+      "ink-quiet-dark": {
+        "role": "neutral",
+        "displayName": "Quiet Ink, dark",
+        "canonical": "oklch(75.9% 0.017 95.3)",
+        "tonalRamp": [
+          "oklch(15.0% 0.008 95.3)",
+          "oklch(26.0% 0.010 95.3)",
+          "oklch(37.0% 0.013 95.3)",
+          "oklch(48.0% 0.015 95.3)",
+          "oklch(60.0% 0.017 95.3)",
+          "oklch(72.0% 0.015 95.3)",
+          "oklch(84.0% 0.012 95.3)",
+          "oklch(95.0% 0.010 95.3)"
+        ]
+      },
+      "rule-dark": {
+        "role": "neutral",
+        "displayName": "Hairline, dark",
+        "canonical": "oklch(95.4% 0.011 95.2 / 0.13)",
+        "tonalRamp": [
+          "oklch(15.0% 0.005 95.2)",
+          "oklch(26.0% 0.007 95.2)",
+          "oklch(37.0% 0.008 95.2)",
+          "oklch(48.0% 0.009 95.2)",
+          "oklch(60.0% 0.011 95.2)",
+          "oklch(72.0% 0.009 95.2)",
+          "oklch(84.0% 0.008 95.2)",
+          "oklch(95.0% 0.006 95.2)"
+        ]
+      },
+      "rule-strong-dark": {
+        "role": "neutral",
+        "displayName": "Strong Hairline, dark",
+        "canonical": "oklch(95.4% 0.011 95.2 / 0.3)",
+        "tonalRamp": [
+          "oklch(15.0% 0.005 95.2)",
+          "oklch(26.0% 0.007 95.2)",
+          "oklch(37.0% 0.008 95.2)",
+          "oklch(48.0% 0.009 95.2)",
+          "oklch(60.0% 0.011 95.2)",
+          "oklch(72.0% 0.009 95.2)",
+          "oklch(84.0% 0.008 95.2)",
+          "oklch(95.0% 0.006 95.2)"
+        ]
+      },
+      "field-fill-dark": {
+        "role": "neutral",
+        "displayName": "Field Fill, dark",
+        "canonical": "oklch(87.7% 0.174 92.5 / 0.16)",
+        "tonalRamp": [
+          "oklch(15.0% 0.083 92.5)",
+          "oklch(26.0% 0.105 92.5)",
+          "oklch(37.0% 0.128 92.5)",
+          "oklch(48.0% 0.150 92.5)",
+          "oklch(60.0% 0.174 92.5)",
+          "oklch(72.0% 0.150 92.5)",
+          "oklch(84.0% 0.126 92.5)",
+          "oklch(95.0% 0.103 92.5)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The Waakhond wordmark in the popup band only."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Band heading of the review panel and notices."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Field originals, button labels, notice text, popup rows (popup row names at 500)."
+      },
+      "body-message": {
+        "displayName": "Body Message",
+        "purpose": "The outgoing-message preview, looser to hold inline field tags."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Section headings in quiet ink; band count line at 400."
+      },
+      "label-row": {
+        "displayName": "Label Row",
+        "purpose": "Semibold field-type caption in each panel row."
+      },
+      "hint": {
+        "displayName": "Hint",
+        "purpose": "Popup hints, synthetic examples, footer privacy line; single line with ellipsis."
+      },
+      "field": {
+        "displayName": "Field",
+        "purpose": "Field tags in the panel and preview; tabular figures."
+      },
+      "field-small": {
+        "displayName": "Field Small",
+        "purpose": "Type tags in the popup list and boxed section numbers (600)."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sheet-lift",
+        "value": "0 14px 36px rgb(0 0 0 / 0.20), 0 2px 6px rgb(0 0 0 / 0.10)",
+        "purpose": "Panel and notice floating over a light host page."
+      },
+      {
+        "name": "sheet-lift-dark",
+        "value": "0 14px 36px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.35)",
+        "purpose": "Panel and notice floating over a dark host page."
+      },
+      {
+        "name": "switch-knob",
+        "value": "0 1px 2px rgb(0 0 0 / 0.3)",
+        "purpose": "White knob of a popup switch."
+      }
+    ],
+    "motion": [
+      {
+        "name": "sheet-enter",
+        "value": "180ms cubic-bezier(0.16, 1, 0.3, 1); from translateY(6px) opacity 0.4",
+        "purpose": "Panel and notice entry; no exit animation. Off under prefers-reduced-motion."
+      },
+      {
+        "name": "button-state",
+        "value": "120ms ease-out (background-color, border-color)",
+        "purpose": "Button hover transitions."
+      },
+      {
+        "name": "switch-track",
+        "value": "140ms ease-out (background-color)",
+        "purpose": "Switch track colour change."
+      },
+      {
+        "name": "switch-knob",
+        "value": "160ms cubic-bezier(0.16, 1, 0.3, 1) (transform)",
+        "purpose": "Switch knob slide. Off under prefers-reduced-motion."
+      },
+      {
+        "name": "press",
+        "value": "translateY(1px) on :active",
+        "purpose": "Every button presses down 1px."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "panel-clamp",
+        "value": "min(440px, 100vw - 24px)"
+      },
+      {
+        "name": "panel-max-height",
+        "value": "min(70vh, 560px)"
+      },
+      {
+        "name": "popup-max-height",
+        "value": "600px (Chrome popup limit)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Form Band",
+      "kind": "custom",
+      "refersTo": "form-band",
+      "description": "Signal-yellow header strip on every surface: title left, live count with a boxed mono number right.",
+      "html": "<header class=\"ds-band\"><h2 class=\"ds-band-title\">Waakhond controleert je bericht</h2><span class=\"ds-band-count\"><b>7</b>velden vervangen</span></header>",
+      "css": ".ds-band { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 11px 14px 10px; background: #ffd21f; color: #141410; font-family: \"Waakhond Grotesk\", \"Helvetica Neue\", Helvetica, Arial, system-ui, sans-serif; width: 440px; border-radius: 6px 6px 0 0; } .ds-band-title { margin: 0; font-size: 14px; line-height: 1.25; font-weight: 700; letter-spacing: -0.005em; } .ds-band-count { font-size: 12px; white-space: nowrap; } .ds-band-count b { font-family: ui-monospace, \"SF Mono\", \"Cascadia Mono\", Menlo, Consolas, monospace; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; padding: 1px 5px; margin-right: 4px; border: 1px solid rgb(20 20 16 / 0.45); border-radius: 2px; }"
+    },
+    {
+      "name": "Field Tag",
+      "kind": "chip",
+      "refersTo": "field-tag",
+      "description": "A replaced value as a numbered form field; used in rows and inline in the message preview. Off state dims and strikes through.",
+      "html": "<span class=\"ds-tag\">PERSOON_1</span> <span class=\"ds-tag ds-tag-off\">BSN_1</span>",
+      "css": ".ds-tag { font-family: ui-monospace, \"SF Mono\", \"Cascadia Mono\", Menlo, Consolas, monospace; font-size: 11.5px; font-variant-numeric: tabular-nums; color: #141410; background: #fff4c2; border: 1px solid rgb(20 20 16 / 0.32); border-radius: 2px; padding: 1px 5px; white-space: nowrap; } .ds-tag-off { opacity: 0.45; text-decoration: line-through; }"
+    },
+    {
+      "name": "Field Row",
+      "kind": "custom",
+      "refersTo": "field-row",
+      "description": "One ruled table row per replaced value: checkbox, semibold type label, original, arrow, field tag.",
+      "html": "<table class=\"ds-fields\"><tbody><tr><td class=\"ds-pick\"><input type=\"checkbox\" id=\"ds-f0\" checked></td><th class=\"ds-kind\" scope=\"row\"><label for=\"ds-f0\">Naam</label></th><td class=\"ds-orig\">Sanne de Vries</td><td class=\"ds-arrow\" aria-hidden=\"true\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 8h9\"/><path d=\"M9 5l3 3-3 3\"/></svg></td><td class=\"ds-target\"><span class=\"ds-tag\">PERSOON_1</span></td></tr><tr class=\"ds-off\"><td class=\"ds-pick\"><input type=\"checkbox\" id=\"ds-f1\"></td><th class=\"ds-kind\" scope=\"row\"><label for=\"ds-f1\">BSN</label></th><td class=\"ds-orig\">111222333</td><td class=\"ds-arrow\" aria-hidden=\"true\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 8h9\"/><path d=\"M9 5l3 3-3 3\"/></svg></td><td class=\"ds-target\"><span class=\"ds-tag\">BSN_1</span></td></tr></tbody></table>",
+      "css": ".ds-fields { width: 440px; border-collapse: collapse; font-family: \"Waakhond Grotesk\", \"Helvetica Neue\", Helvetica, Arial, system-ui, sans-serif; font-size: 13px; line-height: 1.3; color: #141410; background: #ffffff; } .ds-fields td, .ds-fields th { padding: 7px 8px; border-bottom: 1px solid rgb(20 20 16 / 0.14); text-align: left; vertical-align: middle; } .ds-fields tr:last-child td, .ds-fields tr:last-child th { border-bottom: 0; } .ds-pick { width: 34px; padding-left: 14px !important; padding-right: 0 !important; } .ds-pick input { width: 16px; height: 16px; margin: 0; display: block; accent-color: #141410; cursor: pointer; } .ds-pick input:focus-visible { outline: 2px solid #141410; outline-offset: 2px; } .ds-kind { width: 1%; white-space: nowrap; font-weight: 650; font-size: 12px; color: #55544c; } .ds-kind label { font-weight: inherit; cursor: pointer; } .ds-orig { width: 100%; font-variant-numeric: tabular-nums; } .ds-arrow { width: 22px; padding: 0 !important; color: #55544c; } .ds-arrow svg { display: block; } .ds-target { width: 1%; padding-right: 14px !important; white-space: nowrap; } .ds-tag { font-family: ui-monospace, \"SF Mono\", \"Cascadia Mono\", Menlo, Consolas, monospace; font-size: 11.5px; font-variant-numeric: tabular-nums; background: #fff4c2; border: 1px solid rgb(20 20 16 / 0.32); border-radius: 2px; padding: 1px 5px; white-space: nowrap; } .ds-off .ds-orig { color: #55544c; } .ds-off .ds-tag { opacity: 0.45; text-decoration: line-through; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "One per surface, ink-filled, right end of the action row; Enter triggers it.",
+      "html": "<button type=\"button\" class=\"ds-btn ds-btn-primary\">Vervangen en versturen</button>",
+      "css": ".ds-btn { font-family: \"Waakhond Grotesk\", \"Helvetica Neue\", Helvetica, Arial, system-ui, sans-serif; font-size: 13px; line-height: 1; height: 32px; padding: 0 12px; border-radius: 4px; cursor: pointer; color: #141410; background: transparent; border: 1px solid transparent; white-space: nowrap; transition: background-color 120ms ease-out, border-color 120ms ease-out; } .ds-btn:focus-visible { outline: 2px solid #141410; outline-offset: 2px; } .ds-btn:active { transform: translateY(1px); } .ds-btn-primary { background: #141410; color: #ffffff; font-weight: 600; } .ds-btn-primary:hover { opacity: 0.88; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Bordered alternative action (send original once, forget this tab); border darkens to ink on hover.",
+      "html": "<button type=\"button\" class=\"ds-btn ds-btn-secondary\">Origineel versturen</button>",
+      "css": ".ds-btn { font-family: \"Waakhond Grotesk\", \"Helvetica Neue\", Helvetica, Arial, system-ui, sans-serif; font-size: 13px; line-height: 1; height: 32px; padding: 0 12px; border-radius: 4px; cursor: pointer; color: #141410; background: transparent; border: 1px solid transparent; white-space: nowrap; transition: background-color 120ms ease-out, border-color 120ms ease-out; } .ds-btn:focus-visible { outline: 2px solid #141410; outline-offset: 2px; } .ds-btn:active { transform: translateY(1px); } .ds-btn-secondary { border-color: rgb(20 20 16 / 0.32); } .ds-btn-secondary:hover { border-color: #141410; }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Borderless go-back action (Esc); hover fills with form grey.",
+      "html": "<button type=\"button\" class=\"ds-btn ds-btn-quiet\">Terug</button>",
+      "css": ".ds-btn { font-family: \"Waakhond Grotesk\", \"Helvetica Neue\", Helvetica, Arial, system-ui, sans-serif; font-size: 13px; line-height: 1; height: 32px; padding: 0 12px; border-radius: 4px; cursor: pointer; color: #141410; background: transparent; border: 1px solid transparent; white-space: nowrap; transition: background-color 120ms ease-out, border-color 120ms ease-out; } .ds-btn:focus-visible { outline: 2px solid #141410; outline-offset: 2px; } .ds-btn:active { transform: translateY(1px); } .ds-btn-quiet:hover { background: #f6f5f0; }"
+    },
+    {
+      "name": "Switch",
+      "kind": "input",
+      "refersTo": "switch-on",
+      "description": "A real checkbox with role=switch over a drawn track; ink when on (signal yellow in dark themes).",
+      "html": "<label class=\"ds-switch\"><input type=\"checkbox\" role=\"switch\" checked aria-label=\"Namen vervangen\"><span class=\"ds-track\" aria-hidden=\"true\"></span></label>",
+      "css": ".ds-switch { position: relative; display: inline-flex; cursor: pointer; } .ds-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; } .ds-track { width: 36px; height: 20px; border-radius: 10px; background: #c9c7bd; position: relative; transition: background-color 140ms ease-out; } .ds-track::after { content: \"\"; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.3); transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-switch input:checked + .ds-track { background: #141410; } .ds-switch input:checked + .ds-track::after { transform: translateX(16px); } .ds-switch input:focus-visible + .ds-track { outline: 2px solid #141410; outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { .ds-track, .ds-track::after { transition: none; } }"
+    },
+    {
+      "name": "Numbered Section",
+      "kind": "nav",
+      "refersTo": "section-number",
+      "description": "Popup section heading with its boxed mono number, as on a printed form, then a type row: name, example hint, type tag, switch.",
+      "html": "<section class=\"ds-section\"><h2 class=\"ds-sec-h\"><span class=\"ds-no\">2</span>Soorten gegevens</h2><div class=\"ds-row\"><span class=\"ds-text\"><span class=\"ds-name\">Namen</span><span class=\"ds-hint\">Sanne de Vries</span></span><span class=\"ds-ptag\">PERSOON</span></div></section>",
+      "css": ".ds-section { width: 340px; padding: 9px 14px 7px; border-bottom: 1px solid rgb(20 20 16 / 0.32); font-family: \"Waakhond Grotesk\", \"Helvetica Neue\", Helvetica, Arial, system-ui, sans-serif; font-size: 13px; line-height: 1.4; color: #141410; background: #ffffff; } .ds-sec-h { margin: 0 0 2px; font-size: 12px; font-weight: 600; color: #55544c; display: flex; gap: 8px; align-items: baseline; } .ds-no { font-family: ui-monospace, \"SF Mono\", \"Cascadia Mono\", Menlo, Consolas, monospace; font-size: 10.5px; font-weight: 600; color: #141410; border: 1px solid rgb(20 20 16 / 0.32); border-radius: 2px; padding: 0 4px; } .ds-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; min-height: 32px; padding: 2px 0; } .ds-text { display: flex; align-items: baseline; gap: 8px; min-width: 0; } .ds-name { font-weight: 500; flex: none; } .ds-hint { font-size: 11.5px; color: #55544c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-ptag { font-family: ui-monospace, \"SF Mono\", \"Cascadia Mono\", Menlo, Consolas, monospace; font-size: 10.5px; background: #fff4c2; border: 1px solid rgb(20 20 16 / 0.32); border-radius: 2px; padding: 1px 4px; }"
+    },
+    {
+      "name": "Notice",
+      "kind": "card",
+      "refersTo": "notice",
+      "description": "The form sheet with band and one line of text; role=alert, closes itself after 9 seconds.",
+      "html": "<div class=\"ds-notice\" role=\"alert\"><div class=\"ds-nband\"><h2>Waakhond</h2><button type=\"button\" class=\"ds-nclose\" aria-label=\"Melding sluiten\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 4l8 8\"/><path d=\"M12 4l-8 8\"/></svg></button></div><p>Je bericht is gewijzigd tijdens de controle. Druk opnieuw op verzenden.</p></div>",
+      "css": ".ds-notice { width: 440px; font-family: \"Waakhond Grotesk\", \"Helvetica Neue\", Helvetica, Arial, system-ui, sans-serif; color: #141410; background: #ffffff; border-radius: 6px; overflow: hidden; box-shadow: 0 14px 36px rgb(0 0 0 / 0.20), 0 2px 6px rgb(0 0 0 / 0.10); animation: ds-enter 180ms cubic-bezier(0.16, 1, 0.3, 1); } @keyframes ds-enter { from { transform: translateY(6px); opacity: 0.4; } } @media (prefers-reduced-motion: reduce) { .ds-notice { animation: none; } } .ds-nband { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 6px 14px; background: #ffd21f; color: #141410; } .ds-nband h2 { margin: 0; font-size: 14px; line-height: 1.25; font-weight: 700; letter-spacing: -0.005em; } .ds-nclose { display: inline-flex; align-items: center; height: 28px; padding: 0 7px; border: 0; border-radius: 4px; background: transparent; color: #141410; cursor: pointer; transition: background-color 120ms ease-out; } .ds-nclose:hover { background: rgb(20 20 16 / 0.08); } .ds-nclose:focus-visible { outline: 2px solid #141410; outline-offset: 2px; } .ds-notice p { margin: 0; padding: 11px 14px 12px; font-size: 13px; line-height: 1.45; }"
+    },
+    {
+      "name": "Restored Value",
+      "kind": "custom",
+      "refersTo": "ochre-mark",
+      "description": "A real value shown again in a chat reply: host font and colour, 2px dotted underline (ochre on light pages, signal yellow on dark).",
+      "html": "<p class=\"ds-reply\">mevrouw <span class=\"ds-restored\" title=\"Waakhond: de AI zag [PERSOON_1]\">Sanne de Vries</span> woont op de <span class=\"ds-restored\" title=\"Waakhond: de AI zag [ADRES_1]\">Kerkstraat 12</span>.</p>",
+      "css": ".ds-reply { font-size: 16px; line-height: 1.6; color: #1f1f1f; } .ds-restored { font: inherit; color: inherit; text-decoration: underline dotted #8a6a00; text-decoration-thickness: 2px; text-decoration-skip-ink: none; text-underline-offset: 3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Numbered Form",
+    "overview": "Waakhond looks like a well-set Dutch modernist form of the Total Design and Studio Dumbar years: a signal-yellow form-type band across the top, paper underneath, hairline rules that box the content, and a numbered field for every value that gets replaced. `[PERSOON_1]` is not a \"token\" or a \"badge\"; it is field PERSOON 1 on the form. The whole system follows from that reading. The user is mid-task in ChatGPT or Claude, so the form is small, dense and quiet: one question per message, answered with Enter or Esc, gone the moment it is answered.\n\nThe density is office-form density, not dashboard density. Type sits at fixed pixel sizes between 10.5px and 16px, rows are ruled with 1px lines, and the single horizontal gutter (14px) aligns the band, the rows, the preview and the action row on one edge. Yellow is a working colour: it marks the band, fills the field tags, and in dark themes carries focus and the on-state of switches. Everything else is ink, a warmer quiet ink for labels, and two paper tones.\n\nThe confirmed rejection, from the direction contract: not the category default of a floating rounded card with a gradient shield icon and a coloured \"Protected!\" toast. And, from PRODUCT.md: nothing that resembles a real Dutch organisation's branding (Rijksoverheid, Belastingdienst, banks). The form is generic modernist, not a government look-alike.",
+    "keyCharacteristics": [
+      "A signal-yellow form band heads every surface (panel, notice, popup), in light and dark alike.",
+      "Every replaced value is shown as a boxed monospace field tag (`PERSOON_1`), in the table and inline in the message preview.",
+      "Hairline 1px rules build the boxes; there are no cards inside the form.",
+      "One grotesk (bundled Hanken Grotesk, registered as \"Waakhond Grotesk\") for words, system monospace with tabular figures for codes.",
+      "Standard controls only: real checkboxes, real buttons, real switches (checkbox with `role=\"switch\"`).",
+      "Theme follows the host page's actual background, not the OS setting."
+    ],
+    "rules": [
+      {
+        "name": "The Working Yellow Rule",
+        "body": "Signal yellow appears only where it does a job: the band, the field tags, selection, and focus or on-state in dark themes. If you cannot name the job, the yellow goes.",
+        "section": "colors"
+      },
+      {
+        "name": "The Same Band Rule",
+        "body": "The band is the same yellow with the same ink in light and dark themes. Only the paper underneath changes.",
+        "section": "colors"
+      },
+      {
+        "name": "The Host Decides Rule",
+        "body": "The in-page panel and notice take their theme from the chat site's computed background luminance, not from `prefers-color-scheme`, so they match the page the user is looking at. The popup, which has no host, follows `prefers-color-scheme`.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Faces Rule",
+        "body": "Words in the grotesk, codes in the monospace. A placeholder, a section number or a count is always mono with tabular figures; a sentence never is.",
+        "section": "typography"
+      },
+      {
+        "name": "The Fixed Size Rule",
+        "body": "Sizes are fixed pixels from 10.5px to 16px. The surfaces are fixed-width overlays, not documents; nothing scales with the viewport.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Gutter Rule",
+        "body": "Every left edge on a surface sits on the same 14px gutter. A new block that starts anywhere else is wrong.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Form Rule",
+        "body": "Inside the sheet nothing casts a shadow. Separation is a 1px rule (hairline within a section, strong hairline between sections) or the form-grey paper.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do head every Waakhond surface with the signal-yellow form band in band ink, the same in light and dark.",
+      "Do show every replaced value as a boxed mono field tag (`PERSOON_1`), both in its row and inline in the preview.",
+      "Do separate parts of the form with 1px rules: hairline within a section, strong hairline between sections.",
+      "Do keep every left edge on the 14px gutter.",
+      "Do set codes, counts and section numbers in the monospace with tabular figures, and words in Waakhond Grotesk.",
+      "Do use native controls: real checkboxes, real buttons, checkbox-backed switches with `role=\"switch\"`.",
+      "Do take the panel's theme from the host page's background, and switch focus and on-state to signal yellow on dark.",
+      "Do keep one primary button per surface, ink-filled, at the right of the action row.",
+      "Do turn off the entry animation and switch transitions under `prefers-reduced-motion`."
+    ],
+    "donts": [
+      "Don't build the category default: a floating rounded card with a gradient shield icon and a coloured \"Protected!\" toast.",
+      "Don't imitate a real organisation's look (Rijksoverheid, Belastingdienst, a bank): no crests, ribbons, house blues or logo-like marks.",
+      "Don't use signal yellow as decoration, a background wash, or a second button colour; it does the band, the field tags, selection and dark-theme focus or on-state only.",
+      "Don't add shadows inside the sheet; the sheet lift is the only elevation.",
+      "Don't round containers past 6px or field tags past 2px; the switch is the only round shape.",
+      "Don't change the host page's typography to show a restored value; the dotted underline is the whole mark.",
+      "Don't let a field tag wrap or break mid-code."
+    ]
+  }
+}

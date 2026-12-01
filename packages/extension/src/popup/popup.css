@@ -6,10 +6,10 @@
   --paper-2: #f6f5f0;
   --ink: #141410;
   --ink-2: #55544c;
-  --rule: rgb(20 20 16 / 0.12);
-  --rule-strong: rgb(20 20 16 / 0.3);
+  --rule: rgb(20 20 16 / 0.14);
+  --rule-strong: rgb(20 20 16 / 0.32);
   --tag-bg: #fff4c2;
-  --off: #c9c7bd;
+  --off: #86837a; /* >= 3:1 on paper, so an off switch is still visible (WCAG 1.4.11) */
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
   --sans: "Waakhond Grotesk", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
   color-scheme: light dark;
@@ -26,10 +26,10 @@
     --paper-2: #24241f;
     --ink: #f2f0e8;
     --ink-2: #b4b1a5;
-    --rule: rgb(242 240 232 / 0.12);
-    --rule-strong: rgb(242 240 232 / 0.28);
+    --rule: rgb(242 240 232 / 0.13);
+    --rule-strong: rgb(242 240 232 / 0.30);
     --tag-bg: rgb(255 210 31 / 0.16);
-    --off: #4a4943;
+    --off: #76746b;
   }
 }
 
