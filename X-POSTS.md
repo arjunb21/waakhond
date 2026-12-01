@@ -38,7 +38,13 @@ Security review caught a subtle one: putting restored names back into the page D
 
 *252 characters*
 
-## Milestone 7: open source
+## Milestone 7: an independent code review
+
+Ran an independent code review on Waakhond before going public. It found 3 real bugs that 205 passing tests missed, e.g. after a tab reload, placeholder numbers restarted, so an old reply could show the wrong person's name. Each fix started with a failing test.
+
+*261 characters*
+
+## Milestone 8: open source
 
 Waakhond is open source (MIT). Dutch PII detector + Chrome extension, one permission (storage), no servers. Held-out results: BSN/IBAN/email 100%, names 95.8% precision / 92.9% recall. Honest limitations in the README. Feedback welcome.
 

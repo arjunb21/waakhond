@@ -110,7 +110,7 @@ ChatGPT and Claude change their web pages often. Everything site-specific sits i
 
 ### Catching "send"
 
-When you press Enter or click send, the browser creates an event. Waakhond listens for these events *before* the website does (the "capture phase"). If your message has no personal data, it does nothing and the site sends as normal. If it does:
+When you press Enter or click send (in the main message box, or in the box for editing an earlier message), the browser creates an event. Waakhond listens for these events *before* the website does (the "capture phase"). If your message has no personal data, it does nothing and the site sends as normal. If it does:
 
 1. It stops the event, so the site does not send.
 2. It shows the review panel: one row per value found, with a tick box, and the message as it will be sent.
@@ -126,6 +126,10 @@ When you press Enter or click send, the browser creates an event. Waakhond liste
 The AI's answer contains labels like `[PERSOON_1]`. Waakhond watches the page for new text and, where a label appears, shows the real value in its place, with a thin dotted yellow underline so you can see it was restored.
 
 There is a subtlety here, found in the security review. The chat website's own code can read everything on its page. If Waakhond simply wrote "Sanne" into the page, the website could pick it up again. So Waakhond draws the real value inside a **closed shadow root**: a small private box that the browser displays (and reads out to screen readers), but that the website's code cannot look into. Where the label was, the website's code now finds only an empty box.
+
+### Labels from an earlier visit
+
+After a reload, Waakhond's memory is empty, so it starts counting labels at 1 again. But older replies on the page may still show `[PERSOON_1]` from before, standing for someone else. So before handing out a label, Waakhond checks whether that label is already visible on the page, and skips it if so. The new person becomes `[PERSOON_2]`, the old reply keeps showing `[PERSOON_1]`, and nobody's data is shown in the wrong place.
 
 ### The popup
 
@@ -150,4 +154,4 @@ The toolbar popup has the master switch, the "show review before sending" switch
 - **A capitalised brand in an @-mention** ("@Coolblue") is replaced as if it were a person. That is the safe direction.
 - **After reloading the tab**, older replies show labels instead of real values, because the memory is gone. That is on purpose.
 - **Copy buttons** on the chat sites copy the AI's original text, so with labels. That is the safe direction too.
-- **Other ways of sending** that a site might add later (voice, file uploads) are not checked. Waakhond only checks typed text.
+- **Other ways of sending** that a site might add later (voice, file uploads) are not checked. Waakhond only checks typed text in the site's editors.

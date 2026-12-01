@@ -138,7 +138,27 @@ Honest caveats, also in `eval/RESULTS.md`: validation errors were inspected and 
 
 **Why:** the project sits in an iCloud-synced Documents folder on a full iCloud account; iCloud skips anything ending in `.nosync`. This has no effect for anyone cloning the repository.
 
-## D17. The repository stayed private until the final reviews were done
+## D17. Placeholders from an earlier session are never reused
+
+**Decided:** before issuing a new placeholder number, the content script checks whether that placeholder is already visible on the page (outside editors) and skips the number if so (`Pseudonymizer` option `isReserved`).
+
+**Alternatives:** random suffixes per session (`[PERSOON_1_k3f]`); storing the mapping across reloads.
+
+**Why:** found in the final code review. Numbering restarts after a reload or "Vergeet alles", while older replies still show `[PERSOON_1]` from before. Reusing the number made the old reply display the *new* person's real data, and the AI saw one label for two people. Skipping visible numbers keeps placeholders short and readable, keeps the mapping memory-only (D10), and old replies safely keep showing their placeholder.
+
+## D18. Every place you can send from is checked, not only the main composer
+
+**Decided:** besides the adapter's composer and send button, the send guard also checks Enter in any other editor on the site and clicks on submit-like buttons ("Send", "Verzenden", "Opslaan", `type=submit`) next to an editor, and then re-triggers exactly the control the user used.
+
+**Why:** the security review pointed out that editing an earlier message uses a second editor with its own button; text sent from there would have bypassed Waakhond. Checking more places is cheap: a message without personal data passes straight through.
+
+## D19. Reviews are independent and every finding is validated before it is fixed
+
+**Decided:** design, security and code reviews were done by separate agents that did not share the builder's context, and each reported issue was re-checked by another independent agent before fixing. Every confirmed issue got a failing test first.
+
+**Why:** an author reviewing their own work mostly confirms their own assumptions. The final code review found three real bugs this way (a missed phone format, placeholder reuse after reload, a restorer edge case) that 205 passing tests had not caught.
+
+## D20. The repository stayed private until the final reviews were done
 
 **Decided:** created as a private GitHub repository for CI, made public only after the final security and code reviews.
 

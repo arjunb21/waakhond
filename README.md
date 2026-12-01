@@ -133,8 +133,8 @@ Full privacy policy: [PRIVACY.md](PRIVACY.md) (also as a web page in [`docs/priv
 
 - **Names without any clue are missed**, especially lowercase first names in chat ("katarzyna ben je er?") and names not in the lists. On the held-out set, 7% of names were missed and 4% of name replacements were wrong.
 - **Capitalised @-mentions are treated as people**, so `@Coolblue` is replaced too. That is the safe direction.
-- **Only typed text is checked.** Files, images, voice input and pasted screenshots are not.
-- **After reloading a tab**, older replies show placeholders instead of real values, because the mapping is deliberately not stored.
+- **Only typed text is checked.** Files, images, voice input and pasted screenshots are not. Typed text is checked in the main message box and in other editors on the page, such as the box for editing an earlier message.
+- **After reloading a tab**, older replies show placeholders instead of real values, because the mapping is deliberately not stored. New placeholders skip numbers that are still visible, so an old reply never shows someone else's data.
 - **The sites' copy buttons** copy the AI's original text, with placeholders.
 - **The AI only sees labels.** For some tasks it needs the real value (checking whether a BSN is valid, for example); use **Origineel versturen** for that message if you are allowed to.
 - **Site changes can break the integration.** The site-specific code is in two small adapter files (`packages/extension/src/adapters/`). If a site renames its editor or send button, Waakhond stops intercepting until those are updated; it never sends something it could not check.

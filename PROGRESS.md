@@ -44,9 +44,9 @@ Repo notes for whoever resumes:
 - [x] README (what/why/install/results table/limitations/GIF placeholder/privacy)
 - [x] Privacy policy page (`docs/privacy.html` + `PRIVACY.md`)
 - [x] CI runs tests + eval
-- [ ] Final security + code review, findings fixed or documented
-- [ ] DECISIONS.md, EXPLAINED.md, X-POSTS.md complete (drafted; final pass after reviews)
-- [ ] DESIGN.md (Impeccable documenter)
+- [x] Final security review (no findings at the >= 8/10 bar) + code review (3 issues, all validated and fixed with regression tests); coverage gap for other editors closed
+- [x] DECISIONS.md, EXPLAINED.md, X-POSTS.md complete
+- [x] DESIGN.md (Impeccable documenter)
 - [ ] Make the repository public
 
 ## Needs the user
