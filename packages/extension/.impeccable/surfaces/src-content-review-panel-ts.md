@@ -22,3 +22,11 @@ FIRST VIEWPORT: Panel 400px wide, bottom-anchored above the composer: yellow ban
 FORM: Dutch modernist form design; candidate 7 of 7 on the ordered list (assigned by roll). seed:981033dbc4c2e746
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+
+## Amendments after the finish review (round 1)
+
+- Panel width is 440px, not 400px: at 400px the three actions ("Terug", "Origineel versturen", "Vervangen en versturen") could not sit on one line at 13px.
+- The field-number column is carried by the field-tag column: each row's tag (`PERSOON_1`) is the field number, so a second numbered column would repeat it.
+- Popup sections are numbered 1 Bescherming, 2 Soorten gegevens, 3 Dit tabblad, as specified.
+- UI face: Hanken Grotesk (SIL OFL), bundled, so the form's grotesk lettering holds on Windows too.
+

@@ -47,7 +47,13 @@ try {
       await page.waitForTimeout(300);
       await page.screenshot({ path: join(out, `panel-${site}-${scheme}.png`) });
       await panel.screenshot({ path: join(out, `panel-only-${site}-${scheme}.png`) });
-      if (site === "chatgpt") {
+      if (site === "chatgpt" && scheme === "light") {
+        await panel.getByLabel("Telefoon", { exact: true }).uncheck();
+        await panel.screenshot({ path: join(out, `panel-unticked-${site}-${scheme}.png`) });
+        await panel.getByLabel("Telefoon", { exact: true }).check();
+        await panel.getByRole("button", { name: /Vervangen en versturen/ }).focus();
+      }
+      {
         await page.keyboard.press("Enter");
         await page.waitForSelector(`body[data-reply-done="1"]`);
         await page.waitForTimeout(200);

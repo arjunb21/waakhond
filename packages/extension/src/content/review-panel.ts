@@ -1,6 +1,8 @@
 import type { Detection } from "@waakhond/detector";
 import { TYPE_LABELS } from "../shared/labels.ts";
+import { loadUiFont } from "./font.ts";
 import { PANEL_CSS } from "./panel-styles.ts";
+import { hostTheme } from "./theme.ts";
 import { UI_HOST_ATTRIBUTE } from "./restorer.ts";
 import type { ReviewDecision, ReviewRequest, ReviewUi } from "./send-guard.ts";
 
@@ -57,7 +59,8 @@ export class ReviewPanel implements ReviewUi {
         pick.append(box);
         const kind = el(doc, "th", { class: "kind", scope: "row" });
         kind.append(el(doc, "label", { for: id }, TYPE_LABELS[d.type].short));
-        const original = el(doc, "td", { class: "original" }, d.text);
+        const original = el(doc, "td", { class: "original" });
+        original.append(...breakable(doc, d.text));
         const arrow = el(doc, "td", { class: "arrow", "aria-hidden": "true" });
         arrow.append(arrowIcon(doc));
         const target = el(doc, "td", { class: "target" });
@@ -104,8 +107,8 @@ export class ReviewPanel implements ReviewUi {
         renderMessage(doc, message, result.text);
         const n = chosen().length;
         const total = request.detections.length;
-        count.textContent =
-          n === total ? `${total} ${total === 1 ? "veld" : "velden"} vervangen` : `${n} van ${total} velden vervangen`;
+        const label = n === total ? ` ${total === 1 ? "veld" : "velden"} vervangen` : ` van ${total} velden vervangen`;
+        count.replaceChildren(el(doc, "b", {}, String(n)), doc.createTextNode(label));
         primaryLabel.textContent = n === 0 ? "Versturen zonder vervanging" : "Vervangen en versturen";
       }
 
@@ -149,10 +152,12 @@ export class ReviewPanel implements ReviewUi {
     const doc = this.#doc;
     const { host, root } = mountHost(doc);
     const notice = el(doc, "div", { class: "notice", role: "alert", "data-theme": hostTheme(doc) });
+    const band = el(doc, "div", { class: "band" });
     const close = el(doc, "button", { type: "button", "aria-label": "Melding sluiten" });
     close.append(closeIcon(doc));
     close.addEventListener("click", () => host.remove());
-    notice.append(el(doc, "p", {}, message), close);
+    band.append(el(doc, "h2", {}, "Waakhond"), close);
+    notice.append(band, el(doc, "p", {}, message));
     root.append(notice);
     place(notice, this.#anchor());
     doc.defaultView?.setTimeout(() => host.remove(), 9000);
@@ -162,6 +167,7 @@ export class ReviewPanel implements ReviewUi {
 // ---------- helpers ----------
 
 function mountHost(doc: Document): { host: HTMLElement; root: ShadowRoot } {
+  loadUiFont(doc);
   const host = doc.createElement("div");
   host.setAttribute(UI_HOST_ATTRIBUTE, "");
   const root = host.attachShadow({ mode: "open" });
@@ -194,21 +200,19 @@ function renderMessage(doc: Document, target: HTMLElement, text: string): void {
   target.replaceChildren(...parts);
 }
 
-/** Light or dark, from the chat site's actual background (not the OS setting). */
-function hostTheme(doc: Document): "light" | "dark" {
-  const view = doc.defaultView;
-  for (const node of [doc.body, doc.documentElement]) {
-    if (!node || !view) continue;
-    const rgb = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(view.getComputedStyle(node).backgroundColor);
-    if (!rgb || rgb[4] === "0") continue;
-    const [r, g, b] = [rgb[1], rgb[2], rgb[3]].map(Number) as [number, number, number];
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b < 128 ? "dark" : "light";
+/** A value split into text with line-break opportunities after "@", "." and "-" only, so it never breaks mid-token. */
+function breakable(doc: Document, value: string): Node[] {
+  const nodes: Node[] = [];
+  for (const part of value.split(/(?<=[@.\-/])/)) {
+    if (nodes.length > 0) nodes.push(doc.createElement("wbr"));
+    nodes.push(doc.createTextNode(part));
   }
-  return view?.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return nodes;
 }
 
-/** Sit just above the composer, centred on it; fall back to the bottom centre. */
-function place(panel: HTMLElement, anchor: HTMLElement | null): void {
+/** Sit just above the composer's card (not the inner editor), centred on it; fall back to the bottom centre. */
+function place(panel: HTMLElement, editor: HTMLElement | null): void {
+  const anchor = editor?.closest<HTMLElement>("form, fieldset") ?? editor;
   const view = panel.ownerDocument.defaultView;
   const vw = view?.innerWidth ?? 1024;
   const vh = view?.innerHeight ?? 768;

@@ -162,6 +162,6 @@ test("zero network requests leave the machine, and no console errors", async () 
   expect(outside).toEqual([]);
   // The extension itself only ever loads its own packaged files.
   const fromExtension = requests.filter((url) => url.startsWith("chrome-extension://"));
-  for (const url of fromExtension) expect(url).toMatch(/\/(popup\.(html|js|css)|icons\/icon-\d+\.png)$/);
+  for (const url of fromExtension) expect(url).toMatch(/\/(popup\.(html|js|css)|icons\/icon-\d+\.png|fonts\/hanken-grotesk-latin\.woff2)$/);
   expect(consoleErrors).toEqual([]);
 });

@@ -1,5 +1,6 @@
 import { PII_TYPES } from "@waakhond/detector";
 import type { Pseudonymizer } from "@waakhond/detector";
+import { hostTheme } from "./theme.ts";
 
 /** Our own UI is rendered inside an element with this attribute. */
 export const UI_HOST_ATTRIBUTE = "data-waakhond-ui";
@@ -14,12 +15,14 @@ const HAS_PLACEHOLDER = new RegExp(PLACEHOLDER.source);
 /** Values shown in closed shadow roots. Lives in the extension's isolated world only. */
 const shownValues = new WeakMap<Element, string>();
 
-const VALUE_STYLE = `
+/** Dotted underline marks a value shown by Waakhond: dark ochre on light pages (>= 3:1), signal yellow on dark. */
+const valueStyle = (theme: "light" | "dark") => `
   :host { all: initial; display: inline; font: inherit; color: inherit; }
   span {
     font: inherit; color: inherit;
-    text-decoration: underline dotted rgb(214 170 0);
+    text-decoration: underline dotted ${theme === "dark" ? "#ffd21f" : "#8a6a00"};
     text-decoration-thickness: 2px;
+    text-decoration-skip-ink: none;
     text-underline-offset: 3px;
   }
 `;
@@ -153,7 +156,7 @@ export class ReplyRestorer {
     host.title = `Waakhond: de AI zag ${placeholder.replace(/\\/g, "")}`;
     const shadow = host.attachShadow({ mode: "closed" });
     const style = doc.createElement("style");
-    style.textContent = VALUE_STYLE;
+    style.textContent = valueStyle(hostTheme(doc));
     const span = doc.createElement("span");
     span.textContent = value;
     shadow.append(style, span);

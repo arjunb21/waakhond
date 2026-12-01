@@ -19,6 +19,8 @@ async function save(settings: Settings): Promise<void> {
 
 function renderState(settings: Settings): void {
   document.body.classList.toggle("disabled", !settings.enabled);
+  // The status line only adds information when Waakhond is off; hiding it keeps the popup under 600px.
+  $("state").hidden = settings.enabled;
   $("state").textContent = settings.enabled
     ? "Persoonsgegevens worden vervangen voordat je bericht wordt verstuurd."
     : "Waakhond staat uit. Berichten gaan ongewijzigd naar de AI.";
@@ -72,6 +74,7 @@ async function main(): Promise<void> {
     const { label, example } = TYPE_LABELS[type];
     (row.querySelector(".name") as HTMLElement).textContent = label;
     (row.querySelector(".hint") as HTMLElement).textContent = `bijv. ${example}`;
+    row.title = `Bijvoorbeeld: ${example} (synthetisch voorbeeld)`;
     (row.querySelector(".tag") as HTMLElement).textContent = type;
     const input = row.querySelector("input") as HTMLInputElement;
     input.checked = settings.types[type];

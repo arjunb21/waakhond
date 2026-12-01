@@ -20,7 +20,7 @@ export const PANEL_CSS = `
   --tag-bg: #fff4c2;
   --shadow: 0 14px 36px rgb(0 0 0 / 0.20), 0 2px 6px rgb(0 0 0 / 0.10);
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
-  --sans: "Helvetica Neue", Helvetica, "Arial Nova", Arial, system-ui, sans-serif;
+  --sans: "Waakhond Grotesk", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
 
   box-sizing: border-box;
   font-family: var(--sans);
@@ -75,8 +75,17 @@ export const PANEL_CSS = `
 }
 .count {
   font-size: 12px;
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+.count b {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 5px;
+  margin-right: 4px;
+  border: 1px solid rgb(20 20 16 / 0.45);
+  border-radius: 2px;
 }
 
 .body { overflow: auto; scrollbar-width: thin; scrollbar-color: var(--rule-strong) transparent; }
@@ -90,7 +99,7 @@ td.pick { width: 34px; padding-left: 14px; padding-right: 0; }
 th.kind { width: 1%; white-space: nowrap; font-weight: 600; color: var(--ink-2); font-size: 12px; }
 td.original {
   width: 100%;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   font-variant-numeric: tabular-nums;
 }
 td.arrow { width: 22px; padding: 0; color: var(--ink-2); }
@@ -166,18 +175,16 @@ button:active { transform: translateY(1px); }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .panel[data-theme="dark"] :focus-visible { outline-color: var(--band); }
 
-/* Notices: same band, one line, dismissable. */
+/* Notices: the same form band as the panel, then one line of text. */
 .notice {
   position: fixed;
   z-index: 2147483647;
-  width: min(420px, calc(100vw - 24px));
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: start;
-  border-top: 4px solid var(--band);
+  width: min(440px, calc(100vw - 24px));
   animation: enter 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-.notice p { margin: 0; padding: 11px 0 11px 14px; font-size: 13px; line-height: 1.45; }
-.notice button { margin: 6px 6px 0 0; }
+.notice .band { align-items: center; padding: 6px 6px 6px 14px; }
+.notice .band button { color: var(--band-ink); height: 28px; padding: 0 7px; }
+.notice .band button:hover { background: rgb(20 20 16 / 0.08); }
+.notice p { margin: 0; padding: 11px 14px 12px; font-size: 13px; line-height: 1.45; }
 @media (prefers-reduced-motion: reduce) { .notice { animation: none; } }
 `;

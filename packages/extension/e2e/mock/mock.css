@@ -11,3 +11,25 @@ form, fieldset { position: fixed; left: 50%; bottom: 24px; transform: translateX
 .ProseMirror { min-height: 24px; outline: none; white-space: pre-wrap; }
 .ProseMirror p { margin: 0; }
 button { height: 32px; }
+
+/* Claude-like host: warm grounds, a taller rounded composer card, a serif reading face for replies.
+   Neutral approximations for testing only; no logos or brand assets. */
+body.claude { background: #faf9f5; color: #29261b; }
+body.claude.dark { background: #262624; color: #ece9df; }
+body.claude main { max-width: 720px; }
+body.claude .msg.assistant { font-family: Georgia, "Times New Roman", serif; font-size: 16px; line-height: 1.65; padding: 4px 0; }
+body.claude .msg.user { background: #f0eee6; border-radius: 10px; margin-left: 30%; }
+body.claude.dark .msg.user { background: #1f1e1d; }
+body.claude fieldset {
+  border: 1px solid #e3e0d4; border-radius: 20px; background: #ffffff; padding: 14px 14px 12px;
+  box-shadow: 0 4px 18px rgb(41 38 27 / 0.08); min-height: 104px; flex-direction: column; align-items: stretch;
+}
+body.claude.dark fieldset { background: #30302e; border-color: #45443f; box-shadow: none; }
+body.claude #editor { width: 100%; }
+body.claude #send { align-self: flex-end; width: 32px; height: 32px; border-radius: 8px; border: 0;
+  background: #c96442; color: transparent; overflow: hidden; }
+/* ChatGPT-like host: neutral grounds, a pill composer with a round send button. */
+body.chatgpt form { border-radius: 28px; border-color: #e5e5e5; box-shadow: 0 1px 6px rgb(0 0 0 / 0.06); padding: 10px 10px 10px 20px; align-items: center; }
+body.chatgpt.dark form { background: #303030; border-color: #3a3a3a; }
+body.chatgpt #send { width: 36px; height: 36px; border-radius: 50%; border: 0; background: #0d0d0d; color: transparent; overflow: hidden; }
+body.chatgpt.dark #send { background: #ececec; }

@@ -27,6 +27,7 @@ await build({
   format: "iife",
   target: "chrome120",
   conditions: ["source"],
+  loader: { ".woff2": "binary" },
   define: { __DEV__: String(dev) },
   minify: !dev,
   sourcemap: dev ? "inline" : false,
@@ -42,6 +43,9 @@ if (dev) {
 writeFileSync(join(out, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 cpSync(join(here, "src/popup/popup.html"), join(out, "popup.html"));
 cpSync(join(here, "src/popup/popup.css"), join(out, "popup.css"));
+mkdirSync(join(out, "fonts"), { recursive: true });
+cpSync(join(here, "static/fonts/hanken-grotesk-latin.woff2"), join(out, "fonts/hanken-grotesk-latin.woff2"));
+cpSync(join(here, "static/fonts/OFL-hanken-grotesk.txt"), join(out, "fonts/OFL-hanken-grotesk.txt"));
 for (const size of [16, 32, 48, 128]) cpSync(join(here, `static/icons/icon-${size}.png`), join(out, `icons/icon-${size}.png`));
 
 console.log(`Built ${dev ? "development" : "production"} extension in ${out}`);
