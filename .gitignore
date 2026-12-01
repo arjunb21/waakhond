@@ -20,3 +20,6 @@ dist-dev
 packages/extension/e2e/mock/mock-chat.js
 test-results
 playwright-report
+packages/extension/.impeccable/review
+packages/extension/.impeccable/mocks
+packages/extension/.impeccable/questions

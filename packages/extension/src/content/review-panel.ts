@@ -56,8 +56,8 @@ export class ReviewPanel implements ReviewUi {
         const pick = el(doc, "td", { class: "pick" });
         pick.append(box);
         const kind = el(doc, "th", { class: "kind", scope: "row" });
-        kind.append(el(doc, "label", { for: id }, TYPE_LABELS[d.type].label));
-        const original = el(doc, "td", { class: "original", title: d.text }, d.text);
+        kind.append(el(doc, "label", { for: id }, TYPE_LABELS[d.type].short));
+        const original = el(doc, "td", { class: "original" }, d.text);
         const arrow = el(doc, "td", { class: "arrow", "aria-hidden": "true" });
         arrow.append(arrowIcon(doc));
         const target = el(doc, "td", { class: "target" });
@@ -81,9 +81,10 @@ export class ReviewPanel implements ReviewUi {
       const back = el(doc, "button", { type: "button", "data-action": "cancel" }, "Terug");
       const original = el(doc, "button", { type: "button", class: "secondary", "data-action": "original" }, "Origineel versturen");
       original.title = "Verstuur dit ene bericht zonder vervanging";
-      const primary = el(doc, "button", { type: "button", class: "primary", "data-action": "replace" });
+      const primary = el(doc, "button", { type: "button", class: "primary", "data-action": "replace", "aria-keyshortcuts": "Enter" });
       const primaryLabel = el(doc, "span", {}, "Vervangen en versturen");
-      primary.append(primaryLabel, el(doc, "kbd", {}, "Enter"));
+      primary.append(primaryLabel);
+      back.setAttribute("aria-keyshortcuts", "Escape");
       actions.append(back, original, primary);
 
       panel.append(band, body, actions);
@@ -211,7 +212,7 @@ function place(panel: HTMLElement, anchor: HTMLElement | null): void {
   const view = panel.ownerDocument.defaultView;
   const vw = view?.innerWidth ?? 1024;
   const vh = view?.innerHeight ?? 768;
-  const width = Math.min(420, vw - 24);
+  const width = Math.min(440, vw - 24);
   const rect = anchor?.getBoundingClientRect();
   if (rect && rect.width > 0 && rect.top > 200) {
     panel.style.left = `${Math.max(12, Math.min(vw - width - 12, rect.left + rect.width / 2 - width / 2))}px`;

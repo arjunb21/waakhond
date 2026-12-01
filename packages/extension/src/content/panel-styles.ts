@@ -47,7 +47,7 @@ export const PANEL_CSS = `
 .panel {
   position: fixed;
   z-index: 2147483647;
-  width: min(420px, calc(100vw - 24px));
+  width: min(440px, calc(100vw - 24px));
   max-height: min(70vh, 560px);
   display: flex;
   flex-direction: column;
@@ -89,8 +89,8 @@ tr:last-child td, tr:last-child th { border-bottom: 0; }
 td.pick { width: 34px; padding-left: 14px; padding-right: 0; }
 th.kind { width: 1%; white-space: nowrap; font-weight: 600; color: var(--ink-2); font-size: 12px; }
 td.original {
-  max-width: 0; width: 100%;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  width: 100%;
+  overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
 td.arrow { width: 22px; padding: 0; color: var(--ink-2); }
@@ -144,6 +144,7 @@ input[type="checkbox"] {
 
 button {
   font: inherit;
+  white-space: nowrap;
   font-size: 13px;
   line-height: 1;
   height: 32px;
@@ -158,18 +159,9 @@ button {
 button:hover { background: var(--paper-2); }
 button.secondary { border-color: var(--rule-strong); }
 button.secondary:hover { border-color: var(--ink); background: transparent; }
-button.primary { background: var(--ink); color: var(--paper); font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+button.primary { background: var(--ink); color: var(--paper); font-weight: 600; }
 button.primary:hover { background: var(--ink); opacity: 0.88; }
 button:active { transform: translateY(1px); }
-kbd {
-  font-family: var(--sans);
-  font-size: 10.5px;
-  font-weight: 600;
-  padding: 2px 5px;
-  border-radius: 3px;
-  background: var(--band);
-  color: var(--band-ink);
-}
 
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .panel[data-theme="dark"] :focus-visible { outline-color: var(--band); }

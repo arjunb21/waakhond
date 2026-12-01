@@ -100,7 +100,7 @@ test("Claude: unticking a field keeps it, the rest is replaced", async () => {
   const page = await openMock("claude");
   await page.keyboard.type("Beste Daan, bel me op 06-12345678");
   await page.getByRole("button", { name: "Send message" }).click();
-  await panel(page).getByLabel("Namen").uncheck();
+  await panel(page).getByLabel("Naam", { exact: true }).uncheck();
   await panel(page).getByRole("button", { name: /Vervangen en versturen/ }).click();
   await expect.poll(() => sent(page)).toEqual(["Beste Daan, bel me op [TELEFOON_1]"]);
   await page.close();
