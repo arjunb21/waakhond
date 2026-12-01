@@ -210,21 +210,39 @@ function breakable(doc: Document, value: string): Node[] {
   return nodes;
 }
 
-/** Sit just above the composer's card (not the inner editor), centred on it; fall back to the bottom centre. */
+/**
+ * Sit next to the composer's card (not the inner editor), centred on it:
+ * above it when there is room, otherwise below it, and never taller than the
+ * space it gets (the field list scrolls). Falls back to the bottom centre.
+ */
 function place(panel: HTMLElement, editor: HTMLElement | null): void {
   const anchor = editor?.closest<HTMLElement>("form, fieldset") ?? editor;
   const view = panel.ownerDocument.defaultView;
   const vw = view?.innerWidth ?? 1024;
   const vh = view?.innerHeight ?? 768;
   const width = Math.min(440, vw - 24);
+  const MARGIN = 12;
+  const MAX = 560;
+  const COMFORTABLE = 360;
   const rect = anchor?.getBoundingClientRect();
-  if (rect && rect.width > 0 && rect.top > 200) {
-    panel.style.left = `${Math.max(12, Math.min(vw - width - 12, rect.left + rect.width / 2 - width / 2))}px`;
-    panel.style.bottom = `${Math.max(12, vh - rect.top + 12)}px`;
-  } else {
-    panel.style.left = `${Math.max(12, vw / 2 - width / 2)}px`;
-    panel.style.bottom = "24px";
+  if (rect && rect.width > 0) {
+    panel.style.left = `${Math.max(MARGIN, Math.min(vw - width - MARGIN, rect.left + rect.width / 2 - width / 2))}px`;
+    const above = rect.top - 2 * MARGIN;
+    const below = vh - rect.bottom - 2 * MARGIN;
+    if (above >= COMFORTABLE || (above >= below && above >= 200)) {
+      panel.style.bottom = `${vh - rect.top + MARGIN}px`;
+      panel.style.maxHeight = `${Math.min(MAX, above)}px`;
+      return;
+    }
+    if (below >= 200) {
+      panel.style.top = `${rect.bottom + MARGIN}px`;
+      panel.style.maxHeight = `${Math.min(MAX, below)}px`;
+      return;
+    }
   }
+  panel.style.left = `${Math.max(MARGIN, vw / 2 - width / 2)}px`;
+  panel.style.bottom = "24px";
+  panel.style.maxHeight = `${Math.min(MAX, vh - 48)}px`;
 }
 
 function trapFocus(e: KeyboardEvent, container: HTMLElement): void {

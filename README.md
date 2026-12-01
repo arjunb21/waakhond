@@ -129,6 +129,10 @@ p.restore("Dank je, [PERSOON_1]!"); // "Dank je, Sanne!"
 
 Full privacy policy: [PRIVACY.md](PRIVACY.md) (also as a web page in [`docs/privacy.html`](docs/privacy.html)).
 
+## Tested on the live sites
+
+On 1 December 2026, in a normal Chrome profile with the extension loaded: chatgpt.com (logged out) and claude.ai (logged in). Both send paths (Enter and the send button) were intercepted, the AI received only placeholders, replies showed the real values again, and the page's own HTML contained none of the real values. The extension made no network requests. ChatGPT had changed its page structure since the adapter was first written; updating the selectors took one small change in `packages/extension/src/adapters/chatgpt.ts`.
+
 ## Known limitations
 
 - **Names without any clue are missed**, especially lowercase first names in chat ("katarzyna ben je er?") and names not in the lists. On the held-out set, 7% of names were missed and 4% of name replacements were wrong.
@@ -137,6 +141,7 @@ Full privacy policy: [PRIVACY.md](PRIVACY.md) (also as a web page in [`docs/priv
 - **After reloading a tab**, older replies show placeholders instead of real values, because the mapping is deliberately not stored. New placeholders skip numbers that are still visible, so an old reply never shows someone else's data.
 - **The sites' copy buttons** copy the AI's original text, with placeholders.
 - **The AI only sees labels.** For some tasks it needs the real value (checking whether a BSN is valid, for example); use **Origineel versturen** for that message if you are allowed to.
+- **ChatGPT was tested logged out.** Its logged-in interface may use a different editor; the adapter covers both known variants, and any other editor on the page is checked as well.
 - **Site changes can break the integration.** The site-specific code is in two small adapter files (`packages/extension/src/adapters/`). If a site renames its editor or send button, Waakhond stops intercepting until those are updated; it never sends something it could not check.
 - **Not legal advice.** Waakhond reduces what you share; it does not make an AI provider fit for every kind of personal data.
 - **All test data is synthetic.** Real-world text may be messier than the 600 test texts.

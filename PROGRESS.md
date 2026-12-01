@@ -53,9 +53,13 @@ Repo notes for whoever resumes:
 - chatgpt.com (logged out) has a new interface: textarea `#mobile-composer-prompt` + submit button "Send message". Adapter updated (test-first).
 - claude.ai matches the adapter: ProseMirror `data-testid="chat-input"` + `chat-input-send`.
 - One synthetic test message was sent to ChatGPT before the extension was loaded (no real data).
+- With the extension loaded (user's own Chrome, via Claude in Chrome):
+  - chatgpt.com (logged out): Enter and the send button are both intercepted; the panel finds all fields; ChatGPT receives placeholders; the reply (also in a "Writing" canvas block) shows real values; a repeated name keeps its placeholder (PERSOON_2). 0 of 5 real values in the page HTML; restore hosts' shadowRoot is null to page JS; all 26 tab requests go to chatgpt.com, none from the extension.
+  - claude.ai (logged in): multi-line message with name, date of birth, IBAN and e-mail; all four replaced; reply restored. 0 of 4 real values in the page HTML; 0 requests to chrome-extension://; no console errors.
+  - Found and fixed: the panel was clipped at the top when the composer sits mid-screen (ChatGPT logged out); it now goes below the composer when there is more room there, and its height always fits.
 - Process slip: commit `06f6959` was pushed with failing tests (a grep on the test summary was used as the gate). Fixed in the next commit; gates now use exit codes.
 
 ## Needs the user
-- [ ] Logged-in tests on chatgpt.com and claude.ai
+- [x] Live tests on chatgpt.com (logged out; the user is not logged in to ChatGPT in Chrome) and claude.ai (logged in), 2026-12-01
 - [ ] Demo GIF
 - [ ] Chrome Web Store publishing

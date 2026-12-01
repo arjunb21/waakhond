@@ -84,6 +84,32 @@ describe("ReviewPanel", () => {
     expect(root.activeElement?.getAttribute("data-action")).toBe("replace");
   });
 
+  describe("placement next to the composer (seen live: ChatGPT's logged-out composer sits mid-screen)", () => {
+    function openNear(rect: { top: number; bottom: number }) {
+      const composer = document.createElement("div");
+      document.body.append(composer);
+      composer.getBoundingClientRect = () => ({ top: rect.top, bottom: rect.bottom, left: 100, right: 700, width: 600, height: rect.bottom - rect.top, x: 100, y: rect.top, toJSON: () => ({}) });
+      Object.defineProperty(window, "innerHeight", { value: 750, configurable: true });
+      Object.defineProperty(window, "innerWidth", { value: 1400, configurable: true });
+      const p = new Pseudonymizer();
+      const text = "Hoi Sanne";
+      void new ReviewPanel(document, () => composer).review({ text, detections: p.findAll(text), preview: (d) => p.preview(text, { detections: d }) });
+      return document.querySelector("[data-waakhond-ui]")!.shadowRoot!.querySelector<HTMLElement>(".panel")!;
+    }
+
+    it("goes below the composer, never off-screen, when there is more room below", () => {
+      const panel = openNear({ top: 300, bottom: 380 });
+      expect(panel.style.top).toBe("392px");
+      expect(panel.style.maxHeight).toBe("346px");
+    });
+
+    it("goes above the composer with a height that fits the space above", () => {
+      const panel = openNear({ top: 600, bottom: 680 });
+      expect(panel.style.bottom).toBe("162px");
+      expect(panel.style.maxHeight).toBe("560px");
+    });
+  });
+
   it("follows the host page's theme", () => {
     document.body.style.backgroundColor = "rgb(33, 33, 33)";
     const { root } = open("Hoi Sanne");
