@@ -49,6 +49,12 @@ Repo notes for whoever resumes:
 - [x] DESIGN.md (Impeccable documenter)
 - [ ] Make the repository public
 
+## Live test log (2026-12-01)
+- chatgpt.com (logged out) has a new interface: textarea `#mobile-composer-prompt` + submit button "Send message". Adapter updated (test-first).
+- claude.ai matches the adapter: ProseMirror `data-testid="chat-input"` + `chat-input-send`.
+- One synthetic test message was sent to ChatGPT before the extension was loaded (no real data).
+- Process slip: commit `06f6959` was pushed with failing tests (a grep on the test summary was used as the gate). Fixed in the next commit; gates now use exit codes.
+
 ## Needs the user
 - [ ] Logged-in tests on chatgpt.com and claude.ai
 - [ ] Demo GIF

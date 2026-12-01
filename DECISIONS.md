@@ -152,6 +152,8 @@ Honest caveats, also in `eval/RESULTS.md`: validation errors were inspected and 
 
 **Why:** the security review pointed out that editing an earlier message uses a second editor with its own button; text sent from there would have bypassed Waakhond. Checking more places is cheap: a message without personal data passes straight through.
 
+**How it decides:** one decision covers every editor a send action could include (for a send button: the main composer and the editor next to the button). No personal data anywhere: the site sends. Personal data in exactly one editor: that one is reviewed and the same button is clicked again. Personal data in more than one, or an editor that cannot be read: nothing is sent and the user is told. Three rounds of the automated security review on 2026-12-01 shaped this; an earlier version that checked the editors one after another could re-send an unchecked one.
+
 ## D19. Reviews are independent and every finding is validated before it is fixed
 
 **Decided:** design, security and code reviews were done by separate agents that did not share the builder's context, and each reported issue was re-checked by another independent agent before fixing. Every confirmed issue got a failing test first.
