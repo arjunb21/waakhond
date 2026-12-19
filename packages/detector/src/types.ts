@@ -18,6 +18,8 @@ export interface Detection {
   start: number;
   end: number;
   text: string;
+  /** The value in ordinary characters, when it was only found that way. For comparing spellings, not for display. */
+  plain?: string;
 }
 
 /** Which types to look for. Types that are left out default to on. */

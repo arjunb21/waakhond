@@ -176,3 +176,22 @@ Honest caveats, also in `eval/RESULTS.md`: validation errors were inspected and 
 **Decided:** created as a private GitHub repository for CI, made public only after the final security and code reviews.
 
 **Why:** nothing unreviewed gets published, and the portfolio's first public commit is the finished state.
+
+## D22. The detector also reads the text with look-alike characters made plain
+
+**Decided:** besides the text itself, the recognizers run on plain readings of it (`packages/detector/src/plain.ts`): special spaces become spaces, typographic dashes become `-`, full-width digits become digits, invisible characters disappear or become a space. Everything found is translated back to its exact place in the original. Ordinary text has only one reading, so nothing changes there.
+
+**Alternatives:** rewrite the message itself before checking it, as Poortwachter does; add the special characters to every pattern.
+
+**Why:**
+- Text copied from Word, PDFs and web pages often has a no-break space inside a number. Up to v1.0.0 such a BSN, IBAN, phone number or postcode was not found, and the message was sent without a review. Writing the dev and validation texts with no-break spaces made the detector miss 515 values; it now misses none of them.
+- Rewriting the message would change text the user did not ask to change, and it would break the positions the review panel and the swap rely on.
+- Changing every pattern is easy to forget in the next one. One step in front covers all of them.
+- A dash or an invisible character can sit inside a value or between two values. Choosing one meaning loses the other case, so each is its own reading.
+- The original is read first, and a later reading may only add to what is found: it can widen an earlier find, but never uncover part of one. If it crosses an earlier find, only the part that is still uncovered is added.
+
+**What the review changed:** the first version put the finds of all readings in one pool and let D6 choose. The independent review showed that this lost data v1.0.0 did hide. In `NL91 ABNA 0417 1643 00–jan@example.nl` the plain dash glued `00` to the e-mail address, the e-mail address won, and most of the IBAN was sent. The tests now join every pair of types with a dash, a zero-width space and a no-break space, and check that nothing of either value is left.
+
+**Known gap:** an invisible character right before a value together with another one inside it can still hide that value, because one reading treats all invisible characters the same. A reading that treats them differently was tried and left out: it found more than half of these, but also flagged a few ordinary words.
+
+**Cost:** text with special characters is read up to five times. A 1,000-character message takes about a millisecond, one of 100,000 characters just under a second.

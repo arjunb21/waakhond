@@ -39,6 +39,14 @@ Because of these checks, these two types are almost never wrong.
 
 There is also a "don't be fooled" rule: if the text says *ordernummer*, *klantnummer*, *factuur* or *kenmerk* right before a number, that number is a business reference, not personal data.
 
+### Characters that only look ordinary
+
+Text copied from Word, a PDF or a web page often contains characters that look normal but are not: a "no-break space" inside an IBAN, a long dash in a phone number, or an invisible character in an e-mail address. A rule that looks for an ordinary space does not match them.
+
+So when a message has such characters, the detector also reads a plain copy of it, with ordinary spaces, dashes and digits. It finds the data in the copy, then works out which characters in your real message that was, and replaces those. Your own text is not changed in any other way.
+
+Your real message is always read first. The plain copy may add to what was found there, but never take anything away. That matters when a long dash stands between two values, such as an IBAN and an e-mail address: in the plain copy they seem to be stuck together.
+
 ### Names: the hard part
 
 Names have no check digit, and many Dutch surnames are ordinary words: Bakker (baker), Visser (fisher), de Boer (farmer), Smit (smith). So the name recognizer collects clues:

@@ -1,5 +1,6 @@
 import { detect } from "./detect.ts";
 import { PLACEHOLDER_LABELS, placeholderPattern } from "./labels.ts";
+import { plainValue } from "./plain.ts";
 import type { DetectOptions, Detection, PiiType } from "./types.ts";
 
 export interface Replacement {
@@ -93,7 +94,7 @@ export class Pseudonymizer {
     let cursor = 0;
     for (const d of detections) {
       if (d.start < cursor) continue; // defensive: skip overlaps
-      const placeholder = commit ? this.#placeholderFor(d.type, d.text) : this.#draftPlaceholderFor(d.type, d.text, draft, draftCounters);
+      const placeholder = commit ? this.#placeholderFor(d) : this.#draftPlaceholderFor(d, draft, draftCounters);
       out += text.slice(cursor, d.start) + placeholder;
       cursor = d.end;
       replacements.push({ type: d.type, original: d.text, placeholder, start: d.start, end: d.end });
@@ -122,8 +123,9 @@ export class Pseudonymizer {
     this.#counters.clear();
   }
 
-  #draftPlaceholderFor(type: PiiType, value: string, draft: Map<string, string>, counters: Map<PiiType, number>): string {
-    const key = `${type}:${normalise(type, value)}`;
+  #draftPlaceholderFor(d: Detection, draft: Map<string, string>, counters: Map<PiiType, number>): string {
+    const { type } = d;
+    const key = keyOf(d);
     const existing = this.#byKey.get(key) ?? draft.get(key);
     if (existing !== undefined) return existing;
     const n = this.#nextFree(type, counters.get(type) ?? this.#counters.get(type) ?? 0);
@@ -140,20 +142,25 @@ export class Pseudonymizer {
     return n;
   }
 
-  #placeholderFor(type: PiiType, value: string): string {
-    const key = `${type}:${normalise(type, value)}`;
+  #placeholderFor(d: Detection): string {
+    const { type } = d;
+    const key = keyOf(d);
     const existing = this.#byKey.get(key);
     if (existing !== undefined) return existing;
     const n = this.#nextFree(type, this.#counters.get(type) ?? 0);
     this.#counters.set(type, n);
     const placeholder = `[${this.#labels[type]}_${n}]`;
     this.#byKey.set(key, placeholder);
-    this.#byPlaceholder.set(placeholder, value);
+    this.#byPlaceholder.set(placeholder, d.text);
     return placeholder;
   }
 }
 
 /** Two spellings of the same value should share a placeholder. */
+function keyOf(d: Detection): string {
+  return `${d.type}:${normalise(d.type, plainValue(d.plain ?? d.text))}`;
+}
+
 function normalise(type: PiiType, value: string): string {
   switch (type) {
     case "BSN":

@@ -64,6 +64,13 @@ Repo notes for whoever resumes:
 - [x] Demo re-recorded in English on chatgpt.com (docs/images/demo.gif; MP4 for X in the user's Downloads)
 - [x] GitHub release v1.0.0 with the ready-made ZIP (load unpacked, no build needed); README install section updated
 
+## Fix: special characters (2026-12-12)
+- [x] Numbers with no-break spaces, typographic dashes, full-width digits or invisible characters were not found (in v1.0.0). Fixed in the detector, test-first (DECISIONS.md D22)
+- [x] Tests: the dev and validation texts rewritten with special characters, and a paste from Word in real Chromium
+- [x] Independent review: 1 serious problem (two values joined by a special character: part of the first was sent) and 3 smaller ones, all fixed test-first. 360,000 random texts compared with v1.0.0: nothing it hid is uncovered now
+- [ ] Release v1.0.1
+- [ ] Separate issue, older than this fix: in ordinary text a phone number is missed when a space and a digit follow it ("06 12345678 1234 AB"), and a date of birth right before a postcode is partly read as a phone number
+
 ## Needs the user
 - [x] Live tests on chatgpt.com (logged out; the user is not logged in to ChatGPT in Chrome) and claude.ai (logged in), 2026-12-01
 - [x] Demo GIF

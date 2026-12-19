@@ -131,6 +131,25 @@ test("multi-line messages keep their lines after the rewrite", async () => {
   await page.close();
 });
 
+test("numbers pasted from Word, with its no-break spaces and dashes, are replaced and restored", async () => {
+  const page = await openMock("claude");
+  await page.locator(".ProseMirror").evaluate((editor) => {
+    const data = new DataTransfer();
+    data.setData("text/html", "<p>Mijn BSN is 111&nbsp;222&nbsp;333, IBAN NL91&nbsp;ABNA&nbsp;0417&nbsp;1643&nbsp;00, bel 06\u201312345678.</p>");
+    data.setData("text/plain", "Mijn BSN is 111\u00a0222\u00a0333, IBAN NL91\u00a0ABNA\u00a00417\u00a01643\u00a000, bel 06\u201312345678.");
+    editor.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+  });
+  // The editor really holds the special characters, so this test checks what it says.
+  expect(await page.locator(".ProseMirror").evaluate((editor) => editor.textContent)).toContain("111\u00a0222\u00a0333");
+  await page.getByRole("button", { name: "Send message" }).click();
+
+  await expect(panel(page).locator("tbody tr")).toHaveCount(3);
+  await panel(page).getByRole("button", { name: /Vervangen en versturen/ }).click();
+  await expect.poll(() => sent(page)).toEqual(["Mijn BSN is [BSN_1], IBAN [IBAN_1], bel [TELEFOON_1]."]);
+  await expect.poll(async () => (await accessibleText(page)).replaceAll("\u00a0", " ")).toContain("111 222 333");
+  await page.close();
+});
+
 test("messages without personal data are sent straight away", async () => {
   const page = await openMock("chatgpt");
   await page.keyboard.type("Wat is de hoofdstad van Frankrijk?");

@@ -71,6 +71,13 @@ describe("SendGuard", () => {
       expect(ctx.sent).toEqual(["Bel me op [TELEFOON_1]"]);
     });
 
+    it("replaces numbers that were pasted with no-break spaces", async () => {
+      ctx.composer.value = "Mijn BSN is 111\u00a0222\u00a0333, bel 06\u00a012345678";
+      ctx.button.click();
+      await flush();
+      expect(ctx.sent).toEqual(["Mijn BSN is [BSN_1], bel [TELEFOON_1]"]);
+    });
+
     it("lets messages without personal data through untouched and without review", async () => {
       ctx.composer.value = "Wat is de hoofdstad van Frankrijk?";
       ctx.button.click();
