@@ -4,7 +4,7 @@ Everything needed to fill in the Chrome Web Store developer dashboard, field by 
 Checked against Google's documentation on 1 December 2026 (developer.chrome.com/docs/webstore).
 
 ## Package
-- Upload: `release/waakhond-1.0.0.zip` (build it with `npm run package`). `manifest.json` is at the root of the ZIP.
+- Upload: `release/waakhond-1.0.1.zip` (build it with `npm run package`). `manifest.json` is at the root of the ZIP.
 - Name and summary come from the manifest (`_locales/en` and `_locales/nl`); they cannot be edited in the dashboard.
 
 ## Store listing tab
