@@ -68,7 +68,7 @@ Repo notes for whoever resumes:
 - [x] Numbers with no-break spaces, typographic dashes, full-width digits or invisible characters were not found (in v1.0.0). Fixed in the detector, test-first (DECISIONS.md D22)
 - [x] Tests: the dev and validation texts rewritten with special characters, and a paste from Word in real Chromium
 - [x] Independent review: 1 serious problem (two values joined by a special character: part of the first was sent) and 3 smaller ones, all fixed test-first. 360,000 random texts compared with v1.0.0: nothing it hid is uncovered now
-- [ ] Release v1.0.1
+- [x] Release v1.0.1 on GitHub with the new ZIP (2026-12-19); README install section updated
 - [ ] Separate issue, older than this fix: in ordinary text a phone number is missed when a space and a digit follow it ("06 12345678 1234 AB"), and a date of birth right before a postcode is partly read as a phone number
 
 ## Needs the user

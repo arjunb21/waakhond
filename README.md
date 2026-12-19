@@ -83,7 +83,7 @@ Waakhond is not in the Chrome Web Store yet. You can install it in two ways.
 
 ### From the release (no build needed)
 
-1. Download `waakhond-1.0.0.zip` from the [latest release](https://github.com/arjunb21/waakhond/releases/latest) and unzip it.
+1. Download `waakhond-1.0.1.zip` from the [latest release](https://github.com/arjunb21/waakhond/releases/latest) and unzip it.
 2. Open `chrome://extensions` and switch on **Developer mode**.
 3. Click **Load unpacked** and choose the unzipped folder (the one that contains `manifest.json`).
 4. Open chatgpt.com or claude.ai and send a message with (synthetic) personal data.
@@ -149,6 +149,8 @@ On 1 December 2026, in a normal Chrome profile with the extension loaded: chatgp
 ## Known limitations
 
 - **Names without any clue are missed**, especially lowercase first names in chat ("katarzyna ben je er?") and names not in the lists. On the held-out set, 7% of names were missed and 4% of name replacements were wrong.
+- **A phone number can be missed** when a space and another digit follow it ("06 12345678 1234 AB").
+- **An invisible character right before a value**, together with another one inside it, can still hide that value.
 - **Capitalised @-mentions are treated as people**, so `@Coolblue` is replaced too. That is the safe direction.
 - **Only typed text is checked.** Files, images, voice input and pasted screenshots are not. Typed text is checked in the main message box and in other editors on the page, such as the box for editing an earlier message.
 - **After reloading a tab**, older replies show placeholders instead of real values, because the mapping is deliberately not stored. New placeholders skip numbers that are still visible, so an old reply never shows someone else's data.
